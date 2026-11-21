@@ -1,11 +1,11 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { MaterialModule } from '../../material/material.module';
+import { MaterialModule } from '../../../material/material.module';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { PersonaService } from '../../services/persona.service';
+import { PersonaService } from '../../../services/persona.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog } from '@angular/material/dialog';
-import { EvaluacionService } from '../../services/evaluacion.service';
+import { EvaluacionService } from '../../../services/evaluacion.service';
 import { ExitoDialogComponent } from '../exito-dialog/exito-dialog.component';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 

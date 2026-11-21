@@ -96,4 +96,9 @@ export const HOME_ROUTES: Routes = [
         loadComponent: () => import('./convocatoria/convocatoria-lista/convocatoria-lista.component').then((c) => c.ConvocatoriaListaComponent),
         title: 'Convocatoria',
     },
+    {
+        path: 'evaluacion-madurez',
+        loadComponent: () => import('./madurez/evaluacionmadurez/evaluacionmadurez.component').then(c => c.EvaluacionmadurezComponent),
+        title: 'Evaluacion de madurez de Digital'
+    }
 ];

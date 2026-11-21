@@ -9,10 +9,10 @@
     color: #1abc9c;  
   }
 
-  .subtitle { 
-    margin: 0 0 16px; 
-    color: #16a085;  
-  }
+  .subtitle {
+  color: #cccccc; /* gris claro */
+}
+
 }
 
 .tab-content { 
@@ -53,6 +53,14 @@
 
   .texto { font-size: .95rem; color: #1abc9c; }  
   .select { width: 100%; }
+}
+
+::ng-deep .mat-mdc-tab .mdc-tab__text-label {
+  color: #ffffff !important; /* blanco para todos los labels */
+}
+
+::ng-deep .mat-mdc-tab.mdc-tab--active .mdc-tab__text-label {
+  color: #ffffff !important; /* blanco también cuando está activo */
 }
 
 .resumen-row {
@@ -97,17 +105,13 @@ table { width: 100%; }
   flex-direction: column;
 }
 
+.page h1,
 .title-block h1 {
-  margin: 0;
-  font-size: 1.6rem;
-  font-weight: 600;
-  color: #1abc9c;   
+  color: #ffffff; /* blanco para contraste */
 }
 
-.title-block .subtitle {
-  margin: 0;
-  color: rgba(0,0,0,.6);
-}
+
+
 .mensaje-error {
   margin-top: 8px;
   color: #d32f2f;   

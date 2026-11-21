@@ -27,36 +27,54 @@
                     <mat-card-subtitle><strong style="color: #54b859;">1er paso:</strong> Medios de pago disponibles</mat-card-subtitle>
                 </mat-card-header>
                 <mat-card-content>
-                    <table  style="width: 100%; border-collapse: collapse;">
+                    <div class="metodos-pago">
+                        <label class="metodo-card">
+                            <input type="radio" name="metodoPagoProducto" [checked]="metodoPago === 'MANUAL'" (change)="seleccionarMetodo('MANUAL')">
+                            <span><strong>Pago manual</strong><small>Yape, Plin o transferencia</small></span>
+                        </label>
+                        <label class="metodo-card">
+                            <input type="radio" name="metodoPagoProducto" [checked]="metodoPago === 'QR'" (change)="seleccionarMetodo('QR')">
+                            <span><strong>Pagar con QR</strong><small>QR generado por Culqi/SICAC</small></span>
+                        </label>
+                        <label class="metodo-card">
+                            <input type="radio" name="metodoPagoProducto" [checked]="metodoPago === 'TARJETACULQI'" (change)="seleccionarMetodo('TARJETACULQI')">
+                            <span><strong>Tarjeta con Culqi</strong><small>Crédito o débito segura</small></span>
+                        </label>
+                    </div>
+
+                    <div *ngIf="metodoPago === 'MANUAL'">
+                    <table style="width: 100%; border-collapse: collapse;">
                         <tbody>
                         <tr>
-                            <td style="text-align: right;">
-                                <strong>Billeteras Digitales
-                                    <img src="https://res.cloudinary.com/dwydc0kn6/image/upload/v1752698062/yape-removebg-preview_swf3lc.png" alt="Yape" class="wallet-icon">
-                                    <img src="https://res.cloudinary.com/dwydc0kn6/image/upload/v1752698058/plin-removebg-preview_gfdzss.png" alt="Plin" class="wallet-icon"> :
-                                </strong>
-                            </td>
+                            <td style="text-align: right;"><strong>Billeteras Digitales
+                                <img src="https://res.cloudinary.com/dwydc0kn6/image/upload/v1752698062/yape-removebg-preview_swf3lc.png" alt="Yape" class="wallet-icon">
+                                <img src="https://res.cloudinary.com/dwydc0kn6/image/upload/v1752698058/plin-removebg-preview_gfdzss.png" alt="Plin" class="wallet-icon"> :
+                            </strong></td>
                             <td><strong> +51 999 999 999</strong></td>
                         </tr>
-                        <tr>
-                            <td style="text-align: right;"><strong>No. Cta. BCP (S/.) :</strong></td>
-                            <td>193-2277804-0-19</td>
-                        </tr>
-                        <tr>
-                            <td style="text-align: right;"><strong>No. de CCI BCP (S/.) :</strong></td>
-                            <td>002 193 0022778040 1910</td>
-                        </tr>
-                        <tr>
-                            <td style="text-align: right;"><strong>No. Cta. Interbank (S/.) :</strong></td>
-                            <td>193-2277804-0-19</td>
-                        </tr>
-                        <tr>
-                            <td style="text-align: right;"><strong>No. de CCI Interbank (S/.) :</strong></td>
-                            <td>002 193 0022778040 1910</td>
-                        </tr>
+                        <tr><td style="text-align: right;"><strong>No. Cta. BCP (S/.) :</strong></td><td>193-2277804-0-19</td></tr>
+                        <tr><td style="text-align: right;"><strong>No. de CCI BCP (S/.) :</strong></td><td>002 193 0022778040 1910</td></tr>
+                        <tr><td style="text-align: right;"><strong>No. Cta. Interbank (S/.) :</strong></td><td>193-2277804-0-19</td></tr>
+                        <tr><td style="text-align: right;"><strong>No. de CCI Interbank (S/.) :</strong></td><td>002 193 0022778040 1910</td></tr>
                         </tbody>
                     </table>
                     <small><strong>*Titular de la cuenta IADATA H&I SAC</strong></small>
+                    </div>
+
+                    <div *ngIf="metodoPago === 'QR' || metodoPago === 'TARJETACULQI'" class="datos-pasarela">
+                        <div class="row g-2">
+                            <div class="col-md-6"><label>Nombres *</label><input class="form-control" [(ngModel)]="nombres" placeholder="Tus nombres"></div>
+                            <div class="col-md-6"><label>Apellidos</label><input class="form-control" [(ngModel)]="apellidos" placeholder="Tus apellidos"></div>
+                            <div class="col-md-6"><label>Correo electrónico *</label><input class="form-control" type="email" [(ngModel)]="email" placeholder="correo@ejemplo.com"></div>
+                            <div class="col-md-6"><label>Celular *</label><input class="form-control" [(ngModel)]="telefono" inputmode="tel" placeholder="999 999 999"></div>
+                            <div class="col-md-6"><label>DNI / documento</label><input class="form-control" [(ngModel)]="documento" placeholder="Número de documento"></div>
+                        </div>
+                        <button class="btn btn-pagar" type="button" [disabled]="procesandoPago" (click)="pagarConPasarela()">
+                            {{ procesandoPago ? 'Procesando...' : (metodoPago === 'QR' ? 'Generar QR y pagar' : 'Pagar con tarjeta') }}
+                        </button>
+                        <div *ngIf="qrDataUrl" class="qr-pago"><img [src]="qrDataUrl" alt="QR de pago"><strong>{{ estadoPago }}</strong></div>
+                        <div *ngIf="!qrDataUrl && estadoPago" class="estado-pago">{{ estadoPago }}</div>
+                    </div>
                 </mat-card-content>
                 <mat-card-header>
                     <mat-card-subtitle><strong style="color: #54b859;">2do paso:</strong> Envío de datos</mat-card-subtitle>

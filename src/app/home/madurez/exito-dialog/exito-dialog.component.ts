@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, Inject } from '@angular/core';
-import { MaterialModule } from '../../material/material.module';
+import { MaterialModule } from '../../../material/material.module';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 export interface ExitoData {
   promedio: number;

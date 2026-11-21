@@ -1,0 +1,49 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment.development';
+
+export interface ClienteOrdenPago {
+  nombres: string;
+  apellidos?: string;
+  email: string;
+  telefono?: string;
+  documento?: string;
+}
+
+export interface ResultadoOrdenPago {
+  idOrdenPago?: number;
+  numeroOrden?: string;
+  referencia?: string;
+  estado: string;
+  qrData?: string;
+  idPago?: number;
+  montoCentimos?: number;
+  moneda?: string;
+  mensaje?: string;
+}
+
+@Injectable({ providedIn: 'root' })
+export class PagoPasarelaService {
+  private readonly http = inject(HttpClient);
+  private readonly url = `${environment.HOST}/api/pagos/pasarela`;
+
+  obtenerConfiguracion(): Observable<{ publicKey: string }> {
+    return this.http.get<{ publicKey: string }>(`${this.url}/configuracion`);
+  }
+
+  iniciarPago(request: {
+    claveIdempotencia: string;
+    metodo: 'QR' | 'TARJETACULQI';
+    moneda: 'PEN' | 'USD';
+    sourceId?: string;
+    cliente: ClienteOrdenPago;
+    items: { tipo: 'CURSO' | 'PRODUCTO'; id: number; cantidad: number }[];
+  }): Observable<ResultadoOrdenPago> {
+    return this.http.post<ResultadoOrdenPago>(this.url, request);
+  }
+
+  consultarPago(referencia: string): Observable<ResultadoOrdenPago> {
+    return this.http.get<ResultadoOrdenPago>(`${this.url}/${encodeURIComponent(referencia)}`);
+  }
+}

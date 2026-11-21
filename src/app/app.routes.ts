@@ -7,6 +7,7 @@ export const routes: Routes = [
         component: LayoutComponent,
         loadChildren: () => import('./home/home.routes').then(m=>m.HOME_ROUTES)
     },
+    
     {  
         path: 'data',
         loadChildren: () => import('./admin/admin.routes').then(m=>m.ADMIN_ROUTES)
