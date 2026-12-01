@@ -11,6 +11,7 @@ import { MensajeService } from '../../services/mensaje.service';
 import { Mensaje } from '../../model/mensaje';
 import { Persona } from '../../model/persona';
 import { RouterModule } from '@angular/router';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-contacto',
@@ -20,6 +21,7 @@ import { RouterModule } from '@angular/router';
   styleUrl: './contacto.component.css'
 })
 export class ContactoComponent implements OnInit{
+  readonly telefonoEmpresa = environment.TELEFONO_EMPRESA;
   form!: FormGroup;
   tipodocumento!: Tipodocumento[];
   mensaje!: Mensaje;

@@ -4,7 +4,7 @@ import { Observable, Subject } from 'rxjs';
 import { GenericService } from './generic.service';
 import { TokenService } from './token.service';
 import { ListaConstancia } from '../model/constancia';
-import { environment } from '../../environments/environment.development';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'

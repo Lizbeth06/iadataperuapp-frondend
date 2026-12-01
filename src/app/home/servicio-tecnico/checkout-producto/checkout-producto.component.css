@@ -57,6 +57,7 @@
 .datos-pasarela { margin-top: 12px; padding: 16px; background: #f7faf7; border-radius: 10px; }
 .datos-pasarela label { font-size: 13px; font-weight: 600; margin-bottom: 5px; }
 .datos-pasarela .form-control { margin-bottom: 10px; }
+.datos-pasarela .input-group .form-control { margin-bottom: 0; }
 .btn-pagar { width: 100%; margin-top: 8px; background: #2e7d32; color: #fff; font-weight: 700; }
 .btn-pagar:hover { background: #256628; color: #fff; }
 .qr-pago { display: flex; flex-direction: column; align-items: center; margin-top: 16px; }

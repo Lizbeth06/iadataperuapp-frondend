@@ -28,7 +28,8 @@ export class ProfesionalListaComponent implements OnInit{
     ngOnInit(): void {
   
       this.trabajadorService.findAll().subscribe(data => {
-        const trabajadorFiltradosTipo = data;
+        const trabajadorFiltradosTipo = data
+          .filter(trabajador => trabajador.estadotrabajador === 1);
   
         this.trabajador = trabajadorFiltradosTipo;
         this.trabajadorFiltrado = trabajadorFiltradosTipo; // Inicialmente igual

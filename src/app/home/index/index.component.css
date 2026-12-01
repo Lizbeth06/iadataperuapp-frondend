@@ -1,5 +1,4 @@
-
-  .Title_Title_principal {
+.Title_Title_principal {
     color: #fff;
     font-size: 2.5rem;
     line-height: 3rem;
@@ -486,5 +485,14 @@
   width: 120px;
   opacity: 0.6;
   z-index: 0;
+}
+
+.categoria-distintivo {
+  background-color: #59a53d;
+  color: #ffffff;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 999px;
 }
 

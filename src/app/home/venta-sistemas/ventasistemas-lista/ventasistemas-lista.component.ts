@@ -50,7 +50,8 @@ export class VentasistemasListaComponent implements OnInit, AfterViewInit{
   ngOnInit(): void {
     this.productoService.findAll().subscribe(data => {
       const productosFiltradosTipo = data
-        .filter(producto => producto.tipoproducto?.idTipoproducto === 1)
+        .filter(producto => producto.categoria?.idCategoria === 4)
+        .filter(producto => producto.estadoProducto === 1)
         .sort((a, b) => b.idProducto - a.idProducto); 
 
       this.producto = productosFiltradosTipo;
@@ -67,7 +68,9 @@ export class VentasistemasListaComponent implements OnInit, AfterViewInit{
     });
 
     this.productoService.obtenerResumenProductoPorCategoria().subscribe(data => {
-      this.chips=data.map(item => ({
+      this.chips=data
+        .filter(item => item.idCategoria === 4)
+        .map(item => ({
         label: item.nombreCategoria,
         value: item.idCategoria,
         count: item.totalPorCategoria,

@@ -287,3 +287,12 @@
   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3); /* sombra más fuerte al pasar */
   transform: translateY(-1px); /* pequeño levantamiento */
 }
+
+.distintivo-categoria {
+  background-color: #59a53d;
+  color: #ffffff;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 999px;
+}

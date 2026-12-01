@@ -15,6 +15,7 @@ import { RucService } from '../../../services/ruc.service';
 import Swal from 'sweetalert2';
 import { MensajeService } from '../../../services/mensaje.service';
 import { Mensaje } from '../../../model/mensaje';
+import { environment } from '../../../../environments/environment';
  
 @Component({
   selector: 'app-ventasistemas-cotizar',
@@ -24,6 +25,7 @@ import { Mensaje } from '../../../model/mensaje';
   styleUrl: './ventasistemas-cotizar.component.css'
 })
 export class VentasistemasCotizarComponent implements OnInit{
+  private readonly telefonoWhatsApp = `51${environment.TELEFONO_EMPRESA.replace(/\s/g, '')}`;
    form!: FormGroup;
    producto!: Producto;
    mensaje!: Mensaje;
@@ -201,13 +203,13 @@ export class VentasistemasCotizarComponent implements OnInit{
   }
 
   llamarNumero(): void {
-    const telefono = '51900696971'; // Número de teléfono
+    const telefono = `+${this.telefonoWhatsApp}`;
     const enlaceTelefono = `tel:${telefono}`;
     window.location.href = enlaceTelefono;
   }
 
   redirigirAWhatsAppST(): void {
-    let telefono = '51900696971';
+    const telefono = this.telefonoWhatsApp;
     let enlaceWhatsApp = `https://api.whatsapp.com/send?phone=${telefono}&text=Hola, estoy interesado en recibir información sobre el servicio de *Soporte Técnico a domicilio* que ofrecen`;
     window.open(enlaceWhatsApp, '_blank');
   }

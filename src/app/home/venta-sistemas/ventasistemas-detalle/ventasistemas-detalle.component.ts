@@ -174,6 +174,14 @@ export class VentasistemasDetalleComponent implements OnInit{
     });
   }
 
+  tieneVideo(url: string | null | undefined): boolean {
+    if (!url?.trim()) return false;
+    return /(?:youtube\.com|youtu\.be|vimeo\.com)/i.test(url);
+  }
 
+  imagenesProducto(producto: Producto): string[] {
+    return [producto.urlImagen, producto.urlImagen2, producto.urlImagen3]
+      .filter((url): url is string => !!url?.trim());
+  }
 
 }

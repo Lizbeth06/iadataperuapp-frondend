@@ -1,4 +1,3 @@
-
 import { Categoria } from "./categoria";
 import { Habilidades } from "./habilidades";
 import { Listadocente } from "./listadocente";
@@ -22,6 +21,8 @@ export class Curso {
   descripcion:     string;
   objetivo:     string;
   urlImagen:       string;
+  urlImagen2?:      string;
+  urlImagen3?:      string;
   urlprograma:       string;
   totalvisitas:       number;
   categoria:       Categoria;

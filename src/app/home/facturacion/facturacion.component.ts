@@ -10,6 +10,7 @@ import { VentasistemasCotizarComponent } from '../venta-sistemas/ventasistemas-c
 import { MatDialog } from '@angular/material/dialog';
 import { ListabeneficiosproductoService } from '../../services/listabeneficiosproducto.service';
 import { Listabeneficiosproducto } from '../../model/listabeneficiosproducto';
+import { environment } from '../../../environments/environment';
 
 // Registrar los componentes web de Swiper (incluye Coverflow, Pagination, etc.)
 register();
@@ -27,6 +28,7 @@ register();
     schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class FacturacionComponent implements OnInit{
+  private readonly telefonoWhatsApp = `51${environment.TELEFONO_EMPRESA.replace(/\s/g, '')}`;
   darkMode = false;
   selectedTabIndex = 0;
   producto:Producto[] = [];
@@ -112,19 +114,19 @@ export class FacturacionComponent implements OnInit{
     }
 
   redirigirAWhatsAppPlan1(): void {
-    let telefono = '51900696971';
+    const telefono = this.telefonoWhatsApp;
     let enlaceWhatsApp = `https://api.whatsapp.com/send?phone=${telefono}&text=Hola, ¿podrían proporcionarme información sobre el *Plan Básico* de Facturación Electrónica?`;
     window.open(enlaceWhatsApp, '_blank');
   }
 
   redirigirAWhatsAppPlan2(): void {
-    let telefono = '51900696971';
+    const telefono = this.telefonoWhatsApp;
     let enlaceWhatsApp = `https://api.whatsapp.com/send?phone=${telefono}&text=Hola, ¿podrían proporcionarme información sobre el *Plan Emprendedor* de Facturación Electrónica?`;
     window.open(enlaceWhatsApp, '_blank');
   }
 
   redirigirAWhatsAppPlan3(): void {
-    let telefono = '51900696971';
+    const telefono = this.telefonoWhatsApp;
     let enlaceWhatsApp = `https://api.whatsapp.com/send?phone=${telefono}&text=Hola, ¿podrían proporcionarme información sobre el *Plan Empresial* de Facturación Electrónica?`;
     window.open(enlaceWhatsApp, '_blank');
   }

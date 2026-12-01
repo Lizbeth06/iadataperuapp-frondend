@@ -77,15 +77,37 @@
             </div>
 
             <div class="col-xl-7 col-lg-6">
+                @if (tieneVideo(sp.urlyoutuve)) {
                 <div class="ratio ratio-16x9 w-100">
                     <iframe 
                     [src]="sp.urlyoutuve | safeUrl"
-                    title="YouTube video player" 
+                    title="Video del sistema" 
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
                     allowfullscreen 
                     referrerpolicy="strict-origin-when-cross-origin">
                     </iframe>
                 </div>
+                } @else {
+                @if (imagenesProducto(sp).length > 0) {
+                <div [id]="'detalleSistemaFotos' + sp.idProducto" class="carousel slide w-100" data-bs-ride="carousel">
+                    <div class="carousel-inner">
+                        @for (imagen of imagenesProducto(sp); track imagen; let i = $index) {
+                        <div class="carousel-item" [class.active]="i === 0">
+                            <img [src]="imagen" class="d-block w-100" [alt]="sp.titulo" style="height: 500px; object-fit: cover;">
+                        </div>
+                        }
+                    </div>
+                    @if (imagenesProducto(sp).length > 1) {
+                    <button class="carousel-control-prev" type="button" [attr.data-bs-target]="'#detalleSistemaFotos' + sp.idProducto" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon"></span>
+                    </button>
+                    <button class="carousel-control-next" type="button" [attr.data-bs-target]="'#detalleSistemaFotos' + sp.idProducto" data-bs-slide="next">
+                        <span class="carousel-control-next-icon"></span>
+                    </button>
+                    }
+                </div>
+                }
+                }
             </div>
 
                 

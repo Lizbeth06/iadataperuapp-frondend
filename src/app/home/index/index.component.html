@@ -1,6 +1,4 @@
-
-
-  <!-- ========================= hero-5 start ========================= -->
+<!-- ========================= hero-5 start ========================= -->
   <div class="hero-section hero-style-5 img-bg page_iadata"  [style.background-image]="'url(assets/principal/img/hero/hero-5/iadata2.svg)'">
     <div class="container">
       <div class="row">
@@ -249,7 +247,7 @@
     <div class="container">
       <div class="row justify-content-center">
         <div class="section-title text-center mb-1">
-          <h1 class="Title_Title"><strong>Nuestros Cursos a Dictarse o MOOC</strong></h1>
+          <h1 class="Title_Title"><strong>Certifícate con nosotros</strong></h1>
           <p class="wow fadeInUp Title_Title__0JGzy" data-wow-delay=".4s" style="text-align: justify;">No postergues más tu futuro: explora nuestras ofertas y domina las nuevas tendencias en <strong>TI, Programación, Análisis de Datos, Gestión de Bases de Datos, Inteligencia Artificial y Transformación Digital.</strong></p>
         </div>
       </div>
@@ -257,7 +255,7 @@
       <div class="row">
         <div class="col-xl-3 col-lg-6">
             <mat-chip-listbox class="mat-mdc-chip-set-stacked" aria-label="Cutest dog breeds">
-                <mat-chip-option selected color="primary">CURSOS DE INTERÉS :</mat-chip-option>
+                <mat-chip-option selected color="primary">TU FORMACIÓN:</mat-chip-option>
               </mat-chip-listbox>
         </div>
 
@@ -280,9 +278,7 @@
               <mat-card appearance="outlined" class="card feature-curso single-curso">
                 <div class="img-container">
                   <img [src]="sp.urlImagen" class="card-img-top" alt="...">
-                  @if(getStatus(sp.fechaInicio, sp.fechaFinal).status=='Próximamente'){
-                    <div class="nuevo-badge">Nuevo</div>
-                  }
+                  <div class="nuevo-badge" *ngIf="sp.categoria.nombre">{{ sp.categoria.nombre }}</div>
                 </div>
 
                 <mat-card-header>
@@ -337,7 +333,7 @@
                 <mat-card-actions class="centered-actions">
                     <div class="centered-buttons">
                       <button mat-button class="mb-2 custom-btn" mat-raised-button [routerLink]="['/curso/detalle-pago/checkout']" [state]="{ idCurso: sp.idCurso }">
-                        <span class="material-icons">hail</span> Solicitar
+                        <span class="material-icons">hail</span> {{ getTextoAccion(sp) }}
                       </button>
                       <a mat-button class="mb-2 custom-btn" mat-raised-button [routerLink]="['/curso/detalle', sp.titulo]">
                         <i class="fas fa-eye"></i> Ver detalle
@@ -453,7 +449,7 @@
                         <mat-card-header>
                           <mat-card-title-group>
                             <mat-card-title class="Title_Title__0JGzy">Colegio Logic School - Ayacucho</mat-card-title>
-                            <img class="img-thumbnail logo-tamano" mat-card-sm-image src="https://yt3.googleusercontent.com/ytc/AIdro_kiIOKH4z3ffMrAAKLcDoHs6AVZ46EFyroMLSRhZEfMFA=s900-c-k-c0x00ffffff-no-rj" >
+                            <img class="img-thumbnail logo-tamano" mat-card-sm-image src="https://res.cloudinary.com/devdt1imc/image/upload/f_auto/q_auto/618229685_1412944274181330_5589475260136086554_n_fzc6lo.jpg" >
                           </mat-card-title-group>
                         </mat-card-header>
                         <mat-card-content>
@@ -490,20 +486,24 @@
                 <div class="carousel-item active">
                   <div class="row">
                     <div class="col-md-3">
-
                       <mat-card class="example-card" appearance="outlined">
                         <mat-card-header>
-                            <img class="img-thumbnail logo-tamano" mat-card-sm-image src="https://farmacia-linea.edsincloud.com/dashboardintra/fotos/WhatsApp%20Image%202020-08-19%20at%2010.55.50.jpeg" class="large-imagelogo">
+                          <mat-card-title-group>
+                            <mat-card-title class="Title_Title__0JGzy">FARMACIA ICHURI SAC</mat-card-title>
+                            <img class="img-thumbnail logo-tamano" mat-card-sm-image src="https://res.cloudinary.com/devdt1imc/image/upload/v1796135083/logo_e_t_dhrhcs.png" >
+                          </mat-card-title-group>
                         </mat-card-header>
                         <mat-card-content>
                         </mat-card-content>
                       </mat-card>
-
                     </div>
                     <div class="col-md-3">
                       <mat-card class="example-card" appearance="outlined">
                         <mat-card-header>
-                            <img class="img-thumbnail logo-tamano" mat-card-sm-image src="https://farmaciavo.edsincloud.com/dashboardintra/fotos/LOGO%20NEGRO_page-0001.jpg" class="large-imagelogo">
+                          <mat-card-title-group>
+                            <mat-card-title class="Title_Title__0JGzy">MARISQUERIA PULPOS</mat-card-title>
+                            <img class="img-thumbnail logo-tamano" mat-card-sm-image src="https://res.cloudinary.com/devdt1imc/image/upload/v1796135078/pulpos2_xdskqi.png" >
+                          </mat-card-title-group>
                         </mat-card-header>
                         <mat-card-content>
                         </mat-card-content>
@@ -564,7 +564,7 @@
                         <mat-card-header>
                           <mat-card-title-group>
                             <mat-card-title class="Title_Title__0JGzy">Colegio Logic School - Ayacucho</mat-card-title>
-                            <img class="img-thumbnail logo-tamano" mat-card-sm-image src="https://yt3.googleusercontent.com/ytc/AIdro_kiIOKH4z3ffMrAAKLcDoHs6AVZ46EFyroMLSRhZEfMFA=s900-c-k-c0x00ffffff-no-rj" >
+                            <img class="img-thumbnail logo-tamano" mat-card-sm-image src="https://res.cloudinary.com/devdt1imc/image/upload/f_auto/q_auto/618229685_1412944274181330_5589475260136086554_n_fzc6lo.jpg" >
                           </mat-card-title-group>
                         </mat-card-header>
                         <mat-card-content>
@@ -602,4 +602,3 @@
     </div>
   </section>
 
-  

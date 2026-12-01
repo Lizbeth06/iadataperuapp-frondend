@@ -14,6 +14,8 @@ import { MatTableDataSource } from '@angular/material/table';
 import { ListaCertificado } from '../../model/certificado';
 import { ListaConstancia } from '../../model/constancia';
 import { ConstanciaService } from '../../services/constancia.service';
+import { Observable } from 'rxjs';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-micertificado',
@@ -35,11 +37,13 @@ export class MicertificadoComponent {
   formDocumento: FormGroup;
   tipodocumento: string="";
   docImprimir: string="";
+  busquedaRealizada = false;
+  cargandoResultados = false;
   docSeleccionado: number = 0;
   displayedColumns: string[] = ['id', 'curso','codigo','accion'];
   constanciaColumns: string[] = ['id','nombre','codigo','accion'];
-  dataCertificado!: MatTableDataSource<ListaCertificado>;
-  dataConstancia!: MatTableDataSource<ListaConstancia>;
+  dataCertificado = new MatTableDataSource<ListaCertificado>([]);
+  dataConstancia = new MatTableDataSource<ListaConstancia>([]);
   
   private buildForm() {
     this.formDocumento = this.formBuilder.group({
@@ -47,53 +51,105 @@ export class MicertificadoComponent {
       tipodocumento: ['', [Validators.required]],
       dni: ['', [ Validators.pattern(/^[0-9]{8}$/)]],
       carnet: ['', [Validators.pattern(/^[0-9]{12}$/)]],
-      pass: ['', [ Validators.pattern(/^[0-9]{12}$/)]],
+      pass: ['', [ Validators.pattern(/^[a-zA-Z0-9]{6,12}$/)]],
     })
   }
   changeTipoDoc() {
-    this.tipodocumento = this.formDocumento?.get('tipodocumento')!.value ?? '';
+    this.tipodocumento = String(this.formDocumento?.get('tipodocumento')?.value ?? '');
+    this.formDocumento.patchValue({ dni: '', carnet: '', pass: '' });
+    this.limpiarResultados();
   }
   changeImprimir() {
-    this.docImprimir = this.formDocumento?.get('imprimirdoc')!.value ?? '';
+    this.docImprimir = String(this.formDocumento?.get('imprimirdoc')?.value ?? '');
+    this.limpiarResultados();
   }
   getDocImprimir() {
-    const numeroDoc=this.formDocumento.get('tipodocumento')!.value===1?this.formDocumento.get('dni')?.value:this.formDocumento.get('tipodocumento')!.value===2?this.formDocumento.get('carnet')!.value:
-        this.formDocumento.get('pass')!.value;
-    if(this.docImprimir=='2'){
-      this.certificadoService.getCertificadoxdoc(numeroDoc).subscribe(data=>{
-        this.crearTabla(data.body as ListaCertificado[])
-      })
+    const tipo = Number(this.formDocumento.get('tipodocumento')?.value);
+    const nombreControl = tipo === 1 ? 'dni' : tipo === 2 ? 'carnet' : tipo === 4 ? 'pass' : '';
+    const controlDocumento = nombreControl ? this.formDocumento.get(nombreControl) : null;
+    const numeroDoc = String(controlDocumento?.value ?? '').trim();
 
-    }else{
-      this.constanciaService.getConstanciaxdoc(numeroDoc).subscribe(data=>{
-        this.crearTabla(data.body as ListaConstancia[])
-      })
+    if (!this.formDocumento.get('imprimirdoc')?.value || !nombreControl || !numeroDoc || controlDocumento?.invalid) {
+      controlDocumento?.markAsTouched();
+      void Swal.fire({ icon: 'warning', title: 'Datos incompletos', text: 'Selecciona el documento a imprimir, el tipo de identificación y un número válido.' });
+      return;
     }
 
-  
+    this.limpiarResultados();
+    this.cargandoResultados = true;
+    const consulta = Number(this.formDocumento.get('imprimirdoc')?.value) === 2
+      ? this.certificadoService.getCertificadoxdoc(numeroDoc)
+      : this.constanciaService.getConstanciaxdoc(numeroDoc);
+
+    consulta.subscribe({
+      next: respuesta => {
+        this.crearTabla((respuesta.body || []) as ListaCertificado[] | ListaConstancia[]);
+        this.busquedaRealizada = true;
+        this.cargandoResultados = false;
+      },
+      error: () => {
+        this.cargandoResultados = false;
+        void Swal.fire({ icon: 'error', title: 'No se pudo realizar la búsqueda', text: 'Verifica tu conexión e inténtalo nuevamente.' });
+      },
+    });
   }
-  crearTabla(data: any[]){
-     if(this.docImprimir=='1'){
-      console.log(data);
-      this.dataConstancia = new MatTableDataSource(data);
-     }
-     else{
-      this.dataCertificado = new MatTableDataSource(data);
+
+  private limpiarResultados(): void {
+    this.busquedaRealizada = false;
+    this.dataCertificado.data = [];
+    this.dataConstancia.data = [];
+  }
+
+  crearTabla(data: (ListaCertificado | ListaConstancia)[]): void {
+    if (Number(this.formDocumento.get('imprimirdoc')?.value) === 1) {
+      this.dataConstancia.data = data as ListaConstancia[];
+    } else {
+      this.dataCertificado.data = data as ListaCertificado[];
     }
   }
   //mostrando pdf
   viewCertificadoPdf(id:number){
-    this.certificadoService.generarPdfCertificado(id).subscribe(data=>{
-      const blob = new Blob([data], { type: 'application/pdf' });
-      const url = window.URL.createObjectURL(blob);
-      window.open(url, '_blank');
-    });
+    this.abrirPdf(this.certificadoService.generarPdfCertificado(id), `certificado-${id}`);
   }
   viewConstanciaPdf(id:number){
-    this.constanciaService.generarPdfConstancia(id).subscribe(data=>{
-      const blob = new Blob([data], { type: 'application/pdf' });
-      const url = window.URL.createObjectURL(blob);
-      window.open(url, '_blank');
+    this.abrirPdf(this.constanciaService.generarPdfConstancia(id), `constancia-${id}`);
+  }
+
+  private abrirPdf(request: Observable<Blob>, nombreArchivo: string): void {
+    const ventanaPdf = window.open('', '_blank');
+    if (ventanaPdf) {
+      ventanaPdf.document.title = 'Generando documento';
+      ventanaPdf.document.body.textContent = 'Generando PDF...';
+    }
+
+    request.subscribe({
+      next: archivo => {
+        if (!archivo?.size) {
+          ventanaPdf?.close();
+          void Swal.fire({ icon: 'error', title: 'PDF vacío', text: 'No se recibió contenido para este documento.' });
+          return;
+        }
+
+        const pdf = new Blob([archivo], { type: 'application/pdf' });
+        const url = URL.createObjectURL(pdf);
+        if (ventanaPdf) {
+          ventanaPdf.location.replace(url);
+        } else {
+          const enlace = document.createElement('a');
+          enlace.href = url;
+          enlace.download = `${nombreArchivo}.pdf`;
+          enlace.click();
+        }
+        window.setTimeout(() => URL.revokeObjectURL(url), 120_000);
+      },
+      error: () => {
+        ventanaPdf?.close();
+        void Swal.fire({
+          icon: 'error',
+          title: 'No se pudo generar el PDF',
+          text: 'Verifica tu conexión e inténtalo nuevamente. Si el problema continúa, contacta con soporte.',
+        });
+      },
     });
   }
   //Limite de ingresar solo numeros en un input
@@ -101,9 +157,6 @@ export class MicertificadoComponent {
     validarInput(event,type);
   }
   mostrarTabla():boolean{
-    if(this.formDocumento.get('dni')?.value.length>=8 || this.formDocumento.get('carnet')!.value.length>=12||this.formDocumento.get('pass')!.value.length>=8){
-      return true
-    }
-    return false;
+    return this.busquedaRealizada;
   }
 }

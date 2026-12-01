@@ -34,11 +34,11 @@
                         </label>
                         <label class="metodo-card">
                             <input type="radio" name="metodoPagoCurso" [checked]="metodoPago === 'QR'" (change)="seleccionarMetodo('QR')">
-                            <span><strong>Pagar con QR</strong><small>QR generado por Culqi/SICAC</small></span>
+                            <span><strong>Pagar con QR</strong><small>Paga con YAPE/PLIN/OTROS</small></span>
                         </label>
                         <label class="metodo-card">
                             <input type="radio" name="metodoPagoCurso" [checked]="metodoPago === 'TARJETACULQI'" (change)="seleccionarMetodo('TARJETACULQI')">
-                            <span><strong>Tarjeta con Culqi</strong><small>Crédito o débito segura</small></span>
+                            <span><strong>Pagar con tarjeta</strong><small>Crédito o débito segura</small></span>
                         </label>
                     </div>
 
@@ -52,12 +52,12 @@
                                     <img src="https://res.cloudinary.com/dwydc0kn6/image/upload/v1752698058/plin-removebg-preview_gfdzss.png" alt="Plin" class="wallet-icon"> :
                                 </strong>
                             </td>
-                            <td><strong> +51 999 999 999</strong></td>
+                            <td><strong> +51 {{ telefonoEmpresa }}</strong></td>
                         </tr>
-                        <tr><td style="text-align: right;"><strong>No. Cta. BCP (S/.) :</strong></td><td>193-2277804-0-19</td></tr>
-                        <tr><td style="text-align: right;"><strong>No. de CCI BCP (S/.) :</strong></td><td>002 193 0022778040 1910</td></tr>
-                        <tr><td style="text-align: right;"><strong>No. Cta. Interbank (S/.) :</strong></td><td>193-2277804-0-19</td></tr>
-                        <tr><td style="text-align: right;"><strong>No. de CCI Interbank (S/.) :</strong></td><td>002 193 0022778040 1910</td></tr>
+                        <tr><td style="text-align: right;"><strong>No. Cta. Interbank (S/.) :</strong></td><td>200-3009082318</td></tr>
+                        <tr><td style="text-align: right;"><strong>No. de CCI Interbank (S/.) :</strong></td><td>003-200-003009082318-35</td></tr>
+                        <tr><td style="text-align: right;"><strong>No. Cta. Interbank ($) :</strong></td><td>200-3009082325</td></tr>
+                        <tr><td style="text-align: right;"><strong>No. de CCI Interbank ($) :</strong></td><td>003-200-003009082325-30</td></tr>
                         </tbody>
                     </table>
                     <small><strong>*Titular de la cuenta IADATA H&I SAC</strong></small>
@@ -65,27 +65,62 @@
 
                     <div *ngIf="metodoPago === 'QR' || metodoPago === 'TARJETACULQI'" class="datos-pasarela">
                         <div class="row g-2">
-                            <div class="col-md-6"><label>Nombres *</label><input class="form-control" [(ngModel)]="nombres" placeholder="Tus nombres"></div>
-                            <div class="col-md-6"><label>Apellidos</label><input class="form-control" [(ngModel)]="apellidos" placeholder="Tus apellidos"></div>
+                            <div class="col-md-6">
+                                <label for="tipoDocumentoCurso">Tipo de documento *</label>
+                                <select id="tipoDocumentoCurso" class="form-control" [(ngModel)]="tipoDocumento" (ngModelChange)="cambiarTipoDocumento()">
+                                    <option *ngFor="let tipo of tiposDocumento" [ngValue]="tipo.idTipoDocumento">{{ tipo.descripcion }}</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="documentoCurso">Número de documento *</label>
+                                <div class="input-group">
+                                    <input id="documentoCurso" class="form-control" [(ngModel)]="documento" [attr.maxlength]="maxDocumento" [attr.inputmode]="tipoDocumento === 2 ? 'text' : 'numeric'" placeholder="Número de documento">
+                                    <button class="btn btn-outline-secondary" type="button" aria-label="Buscar documento" [disabled]="buscandoDocumento" (click)="buscarPersona()">
+                                        <span *ngIf="!buscandoDocumento" class="fa-solid fa-magnifying-glass" aria-hidden="true"></span>
+                                        <span *ngIf="buscandoDocumento" class="fa-solid fa-spinner fa-spin" aria-hidden="true"></span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-6"><label>{{ tipoDocumento === 3 ? 'Razón social' : 'Nombres' }} *</label><input class="form-control" [(ngModel)]="nombres" [placeholder]="tipoDocumento === 3 ? 'Razón social' : 'Tus nombres'"></div>
+                            <div class="col-md-6" *ngIf="tipoDocumento !== 3"><label>Apellido paterno<span *ngIf="tipoDocumento === 1"> *</span></label><input class="form-control" [(ngModel)]="apaterno" placeholder="Tu apellido paterno"></div>
+                            <div class="col-md-6" *ngIf="tipoDocumento !== 3"><label>Apellido materno<span *ngIf="tipoDocumento === 1"> *</span></label><input class="form-control" [(ngModel)]="amaterno" placeholder="Tu apellido materno"></div>
+                            <div class="col-12" *ngIf="sinResultadosDocumento"><small class="text-muted">No encontramos el documento. Completa estos datos manualmente.</small></div>
                             <div class="col-md-6"><label>Correo electrónico *</label><input class="form-control" type="email" [(ngModel)]="email" placeholder="correo@ejemplo.com"></div>
-                            <div class="col-md-6"><label>Celular *</label><input class="form-control" [(ngModel)]="telefono" inputmode="tel" placeholder="999 999 999"></div>
-                            <div class="col-md-6"><label>DNI / documento</label><input class="form-control" [(ngModel)]="documento" placeholder="Número de documento"></div>
+                            <div class="col-md-6"><label>Celular *</label><input class="form-control" [(ngModel)]="telefono" inputmode="tel" placeholder="Ingresa tu celular"></div>
                         </div>
                         <button class="btn btn-pagar" type="button" [disabled]="procesandoPago" (click)="pagarConPasarela()">
                             {{ procesandoPago ? 'Procesando...' : (metodoPago === 'QR' ? 'Generar QR y pagar' : 'Pagar con tarjeta') }}
                         </button>
-                        <div *ngIf="qrDataUrl" class="qr-pago"><img [src]="qrDataUrl" alt="QR de pago"><strong>{{ estadoPago }}</strong></div>
-                        <div *ngIf="!qrDataUrl && estadoPago" class="estado-pago">{{ estadoPago }}</div>
+                        <div *ngIf="qrDataUrl && !pagoConfirmado" class="qr-pago"><img [src]="qrDataUrl" alt="QR de pago"><strong>{{ estadoPago }}</strong></div>
+                        <div *ngIf="!qrDataUrl && estadoPago && !pagoConfirmado" class="estado-pago">{{ estadoPago }}</div>
+
+                        <div *ngIf="pagoConfirmado" class="confirmacion-pago" role="status">
+                            <div class="confirmacion-icono"><i class="fa-solid fa-circle-check"></i></div>
+                            <div>
+                                <h3>¡Pago confirmado!</h3>
+                                <p>Tu matrícula al curso fue registrada correctamente.</p>
+                            </div>
+                        </div>
+
+                        <div *ngIf="pagoConfirmado" class="credenciales-intranet">
+                            <h4>Credenciales de acceso a la intranet</h4>
+                            <div><strong>Usuario:</strong> <span>{{ usuarioIntranet }}</span></div>
+                            <div><strong>Contraseña:</strong> <span>{{ passwordIntranet }}</span></div>
+                            <a [href]="intranetUrl" target="_blank" rel="noopener noreferrer" class="btn btn-ingresar">
+                                Ingresar a la intranet
+                            </a>
+                            <small>Se enviaron las credenciales y una alerta de bienvenida al correo registrado.</small>
+                        </div>
                     </div>
                 </mat-card-content>
-                <mat-card-header>
+                <mat-card-header *ngIf="metodoPago === 'MANUAL'">
                     <mat-card-subtitle><strong style="color: #54b859;">2do paso:</strong> Envío de datos</mat-card-subtitle>
                 </mat-card-header>
-                <mat-card-content>
+                <mat-card-content *ngIf="metodoPago === 'MANUAL'">
                     <p>
                         Luego de haber realizado el pago, envía tus datos al
                         <a (click)="redirigirAWhatsApp()" class="link-whatsapp">
-                            <i class="fab fa-whatsapp"></i> WhatsApp +51 999 999 999
+                            <i class="fab fa-whatsapp"></i> WhatsApp +51 {{ telefonoEmpresa }}
                         </a>
                     </p>
 
@@ -97,12 +132,53 @@
                         <li class="list-group-item"><i class="fa-solid fa-greater-than"></i> Correo electrónico</li>
                     </ul>
                 </mat-card-content>
-                <mat-card-header>
+                <mat-card-header *ngIf="metodoPago === 'MANUAL'">
                     <mat-card-subtitle><strong style="color: #54b859;">3er paso:</strong>  Recepción de credenciales</mat-card-subtitle>
                 </mat-card-header>
-                <mat-card-content>
-                    <p>Recibe las credenciales para acceder a tu Campus IADATA PERÚ</p>
+                <mat-card-content *ngIf="metodoPago === 'MANUAL'">
+                    <p>Recibe tus credenciales por correo electrónico para acceder al Campus IADATA Perú.</p>
                 </mat-card-content>
+
+                <mat-card-header *ngIf="metodoPago === 'MANUAL'">
+                    <mat-card-subtitle><strong style="color: #54b859;">4to paso:</strong> Certificación</mat-card-subtitle>
+                </mat-card-header>
+                <mat-card-content *ngIf="metodoPago === 'MANUAL'">
+                    <p><strong>{{ getTextoCertificadoManual() }}</strong></p>
+                    <p>El certificado se envía al correo. También puedes descargarlo desde la sección <strong>“Mi certificado”</strong>.</p>
+                </mat-card-content>
+
+                <div *ngIf="metodoPago === 'QR' || metodoPago === 'TARJETACULQI'" class="pasos-certificacion-pasarela">
+                            <ng-container *ngIf="esCursoFinalizadoParaPasarela(); else cursoInscripcion">
+                                <mat-card-header>
+                                    <mat-card-subtitle><strong style="color: #54b859;">2do paso:</strong> Recepción de credenciales</mat-card-subtitle>
+                                </mat-card-header>
+                                <mat-card-content>
+                                    <p>Recibe tus credenciales luego de pagar y por correo electrónico para acceder al Campus IADATA Perú.</p>
+                                </mat-card-content>
+                                <mat-card-header>
+                                    <mat-card-subtitle><strong style="color: #54b859;">3er paso:</strong> Certificación</mat-card-subtitle>
+                                </mat-card-header>
+                                <mat-card-content>
+                                    <p><strong>El certificado se obtiene automáticamente con un examen de suficiencia.</strong></p>
+                                    <p>El certificado se envía al correo. También puedes descargarlo desde la sección <strong>“Mi certificado”</strong>.</p>
+                                </mat-card-content>
+                            </ng-container>
+                            <ng-template #cursoInscripcion>
+                                <mat-card-header>
+                                    <mat-card-subtitle><strong style="color: #54b859;">2do paso:</strong> Recepción de credenciales</mat-card-subtitle>
+                                </mat-card-header>
+                                <mat-card-content>
+                                    <p>Recibe tus credenciales luego de pagar y por correo electrónico para acceder al Campus IADATA Perú.</p>
+                                </mat-card-content>
+                                <mat-card-header>
+                                    <mat-card-subtitle><strong style="color: #54b859;">4to paso:</strong> Certificación</mat-card-subtitle>
+                                </mat-card-header>
+                                <mat-card-content>
+                                    <p><strong>El certificado se obtiene al aprobar el examen y finalizar</strong></p>
+                                    <p>El certificado se envía al correo. También puedes descargarlo desde la sección <strong>“Mi certificado”</strong>.</p>
+                                </mat-card-content>
+                            </ng-template>
+                        </div>
             
 
            </div>

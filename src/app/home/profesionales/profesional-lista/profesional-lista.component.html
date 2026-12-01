@@ -31,7 +31,7 @@
                         <article class="card__article swiper-slide">
                             <div class="card__image">
                               @if(sp.urlFoto){
-                              <img src="sp.urlFoto" alt="image" class="card__img img-card">
+                              <img [src]="sp.urlFoto" alt="Imagen del profesional" class="card__img img-card">
                               }@else{
                                 @if (sp.persona.genero==1) {
                                   <img src="https://res.cloudinary.com/dwydc0kn6/image/upload/v1754769364/hombre_ulqova.png" alt="image" class="card__img img-card">

@@ -77,7 +77,7 @@ export class CursoDetalleComponent implements OnInit{
     //console.log("titulo:", this.titulo);
 
     this.cursoService.findAll().subscribe((datas)=>{
-      this.cursoslista=datas;
+      this.cursoslista=datas.filter(curso => [1, 2, 3].includes(curso.estado));
     })
 
     this.cursoService.findAllTitulo(this.titulo).subscribe((data) => { 
@@ -119,8 +119,9 @@ export class CursoDetalleComponent implements OnInit{
     
     this.cursoService.findAll().subscribe((data) => {
       this.listacursovisitas = data
-        .sort((a, b) => b.totalvisitas - a.totalvisitas) // orden descendente
-        .slice(0, 3); // tomar solo las 3 primeras
+        .filter(curso => [1, 2, 3].includes(curso.estado))
+        .sort((a, b) => b.totalvisitas - a.totalvisitas)
+        .slice(0, 3);
     });
 
     
@@ -231,6 +232,25 @@ export class CursoDetalleComponent implements OnInit{
     window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${url}`, '_blank');
   }
 
+  tieneVideo(url: string | null | undefined): boolean {
+    if (!url?.trim()) return false;
+    return /(?:<iframe|youtube\.com|youtu\.be|vimeo\.com)/i.test(url);
+  }
 
+  imagenesCurso(curso: Curso): string[] {
+    return [curso.urlImagen, curso.urlImagen2, curso.urlImagen3]
+      .filter((url): url is string => !!url?.trim());
+  }
+
+  getTextoAccion(curso: Curso): string {
+    const fechaFinal = new Date(curso.fechaFinal);
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+    fechaFinal.setHours(0, 0, 0, 0);
+
+    return curso.estado === 3 || fechaFinal < hoy
+      ? 'Certificarme'
+      : 'Inscribirme';
+  }
 
 }

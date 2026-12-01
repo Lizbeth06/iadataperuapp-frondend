@@ -57,9 +57,51 @@
 .datos-pasarela { margin-top: 12px; padding: 16px; background: #f7faf7; border-radius: 10px; }
 .datos-pasarela label { font-size: 13px; font-weight: 600; margin-bottom: 5px; }
 .datos-pasarela .form-control { margin-bottom: 10px; }
+.datos-pasarela .input-group .form-control { margin-bottom: 0; }
 .btn-pagar { width: 100%; margin-top: 8px; background: #2e7d32; color: #fff; font-weight: 700; }
 .btn-pagar:hover { background: #256628; color: #fff; }
 .qr-pago { display: flex; flex-direction: column; align-items: center; margin-top: 16px; }
 .qr-pago img { max-width: 280px; width: 100%; border-radius: 8px; border: 1px solid #e1e7e1; }
 .qr-pago strong, .estado-pago { display: block; margin-top: 10px; text-align: center; color: #2e7d32; }
+
+.confirmacion-pago {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+  padding: 18px;
+  border: 1px solid #54b859;
+  border-radius: 12px;
+  background: #edf7ee;
+  color: #256628;
+}
+.confirmacion-pago h3 { margin: 0 0 4px; font-size: 20px; }
+.confirmacion-pago p { margin: 0; }
+.confirmacion-icono { font-size: 38px; }
+.credenciales-intranet {
+  margin-top: 12px;
+  padding: 18px;
+  border: 1px solid #dfe6df;
+  border-radius: 12px;
+  background: #fff;
+}
+.credenciales-intranet h4 { margin-bottom: 12px; color: #2e7d32; }
+.credenciales-intranet div { margin: 6px 0; }
+.credenciales-intranet span {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: #f1f4f1;
+  user-select: all;
+}
+.btn-ingresar {
+  display: block;
+  margin-top: 14px;
+  background: #2e7d32;
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+}
+.credenciales-intranet small { display: block; margin-top: 10px; color: #687368; }
+
 @media (max-width: 768px) { .metodos-pago { grid-template-columns: 1fr; } }

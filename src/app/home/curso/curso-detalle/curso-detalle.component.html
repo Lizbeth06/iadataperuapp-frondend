@@ -86,7 +86,7 @@
                     <div class="d-flex justify-content-center align-items-center gap-3 mb-3">
                       <button mat-raised-button class="custom-btn" [routerLink]="['/curso/detalle-pago/checkout']" [state]="{ idCurso: sp.idCurso }">
                         <span class="material-icons">hail</span>
-                        Solicitar mi Inscripción
+                        {{ getTextoAccion(sp) }}
                       </button>
                     </div>
 
@@ -149,7 +149,31 @@
             </div>
 
             
-            <div class="col-xl-7 col-lg-6" [innerHTML]="getIframeHtml(sp.urlprograma)"></div>
+            <div class="col-xl-7 col-lg-6">
+                @if (tieneVideo(sp.urlprograma)) {
+                <div [innerHTML]="getIframeHtml(sp.urlprograma)"></div>
+                } @else {
+                @if (imagenesCurso(sp).length > 0) {
+                <div [id]="'detalleCursoFotos' + sp.idCurso" class="carousel slide w-100" data-bs-ride="carousel">
+                    <div class="carousel-inner">
+                        @for (imagen of imagenesCurso(sp); track imagen; let i = $index) {
+                        <div class="carousel-item" [class.active]="i === 0">
+                            <img [src]="imagen" class="d-block w-100" [alt]="sp.titulo" style="height: 500px; object-fit: cover;">
+                        </div>
+                        }
+                    </div>
+                    @if (imagenesCurso(sp).length > 1) {
+                    <button class="carousel-control-prev" type="button" [attr.data-bs-target]="'#detalleCursoFotos' + sp.idCurso" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon"></span>
+                    </button>
+                    <button class="carousel-control-next" type="button" [attr.data-bs-target]="'#detalleCursoFotos' + sp.idCurso" data-bs-slide="next">
+                        <span class="carousel-control-next-icon"></span>
+                    </button>
+                    }
+                </div>
+                }
+                }
+            </div>
                 
         </div>
        
@@ -254,9 +278,7 @@
               <mat-card appearance="outlined" class="card feature-curso single-curso">
                 <div class="img-container">
                   <img [src]="sp.urlImagen" class="card-img-top" alt="...">
-                  @if(getStatus(sp.fechaInicio, sp.fechaFinal).status=='Próximamente'){
-                    <div class="nuevo-badge">Nuevo</div>
-                  }
+                  <div class="nuevo-badge" *ngIf="sp.categoria.nombre">{{ sp.categoria.nombre }}</div>
                 </div>
 
                 <mat-card-header>
@@ -311,7 +333,7 @@
                 <mat-card-actions class="centered-actions">
                     <div class="centered-buttons">
                       <button mat-button class="mb-2 custom-btn" mat-raised-button [routerLink]="['/curso/detalle-pago/checkout']" [state]="{ idCurso: sp.idCurso }">
-                        <span class="material-icons">hail</span> Solicitar
+                        <span class="material-icons">hail</span> {{ getTextoAccion(sp) }}
                       </button>
                       <a mat-button class="mb-2 custom-btn" mat-raised-button [routerLink]="['/curso/detalle', sp.titulo]">
                         <i class="fas fa-eye"></i> Ver detalle

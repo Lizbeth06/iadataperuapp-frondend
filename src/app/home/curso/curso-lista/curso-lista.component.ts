@@ -38,6 +38,7 @@ export class CursoListaComponent implements OnInit{
     this.cursoService.findAll().subscribe(data => {
       this.cursos = data
       .filter(curso => curso.categoria.idCategoria === 1)
+      .filter(curso => [1, 2, 3].includes(curso.estado))
       .sort((a, b) => b.idCurso - a.idCurso); 
     
       this.setPaginado();
@@ -86,48 +87,54 @@ export class CursoListaComponent implements OnInit{
     this.cursoPaginada = this.cursos.slice(start, end);
   }
 
-getStatus(fechaInicio: Date, fechaFinal: Date) {
-  const currentDate = new Date();
+  getStatus(fechaInicio: Date, fechaFinal: Date) {
+    const currentDate = new Date();
 
-  // Convertir las fechas de string a objetos Date si es necesario
-  const startDate = new Date(fechaInicio);
-  const endDate = new Date(fechaFinal);
+    // Convertir las fechas de string a objetos Date si es necesario
+    const startDate = new Date(fechaInicio);
+    const endDate = new Date(fechaFinal);
 
-  // Si la fecha de inicio aún no ha llegado
-  if (currentDate < startDate) {
+    // Si la fecha de inicio aún no ha llegado
+    if (currentDate < startDate) {
+      return {
+        status: 'Próximamente',
+        color: 'green',
+        formattedDate: this.datePipe.transform(startDate, 'd MMMM yyyy')!
+      };
+    }
+    // Si la fecha de inicio ha pasado pero la fecha final aún no ha llegado
+    else if (currentDate >= startDate && currentDate <= endDate) {
+      return {
+        status: 'Ya inicializado',
+        color: 'blue',
+        formattedDate: ''
+      };
+    }
+    // Si la fecha final ya pasó
+    else if (currentDate > endDate) {
+      return {
+        status: 'Finalizado',
+        color: 'gray',
+        formattedDate: ''
+      };
+    }
+
+    // Si no se cumple ninguna condición, se devuelve un estado indeterminado
     return {
-      status: 'Próximamente',
-      color: 'green',
-      formattedDate: this.datePipe.transform(startDate, 'd MMMM yyyy')!
-    };
-  }
-  // Si la fecha de inicio ha pasado pero la fecha final aún no ha llegado
-  else if (currentDate >= startDate && currentDate <= endDate) {
-    return {
-      status: 'Ya inicializado',
-      color: 'blue',
-      formattedDate: ''
-    };
-  }
-  // Si la fecha final ya pasó
-  else if (currentDate > endDate) {
-    return {
-      status: 'Finalizado',
+      status: 'Indeterminado',
       color: 'gray',
       formattedDate: ''
     };
   }
 
-  // Si no se cumple ninguna condición, se devuelve un estado indeterminado
-  return {
-    status: 'Indeterminado',
-    color: 'gray',
-    formattedDate: ''
-  };
-}
+  getTextoAccion(curso: Curso): string {
+    const fechaFinal = new Date(curso.fechaFinal);
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+    fechaFinal.setHours(0, 0, 0, 0);
 
-
-
-  
-   
+    return curso.estado === 3 || fechaFinal < hoy
+      ? 'Certificarme'
+      : 'Inscribirme';
+  }
 }

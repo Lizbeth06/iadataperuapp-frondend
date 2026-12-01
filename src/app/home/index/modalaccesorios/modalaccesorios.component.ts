@@ -9,6 +9,7 @@ import {
 import { MaterialModule } from '../../../material/material.module';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-modalaccesorios',
@@ -18,9 +19,10 @@ import { RouterLink } from '@angular/router';
   styleUrl: './modalaccesorios.component.css'
 })
 export class ModalaccesoriosComponent {
+  private readonly telefonoEmpresa = `+51${environment.TELEFONO_EMPRESA.replace(/\s/g, '')}`;
   redirigirAWhatsApp(): void {
     // Definir el número de teléfono o enlace de WhatsApp
-    let telefono = '+51900696971'; // Aquí pon el número de teléfono o enlace de WhatsApp
+    const telefono = this.telefonoEmpresa;
 
     // Construir el enlace de WhatsApp
     let enlaceWhatsApp = `https://wa.me/${telefono}`;
@@ -31,7 +33,7 @@ export class ModalaccesoriosComponent {
 
   realizarLlamada() {
     // Número de teléfono al que deseas llamar
-    const numeroTelefono = '+51900696971';
+    const numeroTelefono = this.telefonoEmpresa;
 
     // Utiliza la API de navegación para realizar la llamada
     window.open(`tel:${numeroTelefono}`, '_self');

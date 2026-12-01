@@ -4,8 +4,11 @@ import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment.development';
 
 export interface ClienteOrdenPago {
+  idTipoDocumento: number;
   nombres: string;
   apellidos?: string;
+  apaterno?: string;
+  amaterno?: string;
   email: string;
   telefono?: string;
   documento?: string;
@@ -21,6 +24,10 @@ export interface ResultadoOrdenPago {
   montoCentimos?: number;
   moneda?: string;
   mensaje?: string;
+  username?: string;
+  password?: string;
+  cursosMatriculados?: number[];
+  cuentaNueva?: boolean;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -45,5 +52,9 @@ export class PagoPasarelaService {
 
   consultarPago(referencia: string): Observable<ResultadoOrdenPago> {
     return this.http.get<ResultadoOrdenPago>(`${this.url}/${encodeURIComponent(referencia)}`);
+  }
+
+  obtenerCredenciales(referencia: string): Observable<ResultadoOrdenPago> {
+    return this.http.get<ResultadoOrdenPago>(`${this.url}/credenciales/${encodeURIComponent(referencia)}`);
   }
 }

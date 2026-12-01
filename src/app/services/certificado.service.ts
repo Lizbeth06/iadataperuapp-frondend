@@ -4,7 +4,7 @@ import { Subject } from 'rxjs';
 import { GenericService } from './generic.service';
 import { ListaCertificado } from '../model/certificado';
 import { TokenService } from './token.service';
-import { environment } from '../../environments/environment.development';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'

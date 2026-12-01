@@ -7,14 +7,14 @@
                 <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a routerLink="/">Inicio</a></li>
                 <li class="breadcrumb-item"><a routerLink="/venta-accesorios"> Accesorios</a></li>
-                <li class="breadcrumb-item"> <a routerLink="/venta-accesorios">{{ productolista.titulo }}</a></li>
+                <li class="breadcrumb-item"> <a routerLink="/venta-accesorios">{{ lineasCompra.length > 1 ? 'Varios accesorios' : (productolista?.titulo || 'Producto') }}</a></li>
                 <li class="breadcrumb-item active" aria-current="page"> Pagos</li>
                 </ol>
             </nav>
         </div>
 
         <div class="alert alert-success" role="alert">
-          Estás a un paso de comprar <strong>"{{ productolista.titulo }}"</strong>
+          Estás a un paso de comprar <strong>{{ lineasCompra.length > 1 ? lineasCompra.length + ' accesorios' : (productolista?.titulo || 'tu accesorio') }}</strong>
         </div> 
 
         <mat-card appearance="outlined">
@@ -50,12 +50,12 @@
                                 <img src="https://res.cloudinary.com/dwydc0kn6/image/upload/v1752698062/yape-removebg-preview_swf3lc.png" alt="Yape" class="wallet-icon">
                                 <img src="https://res.cloudinary.com/dwydc0kn6/image/upload/v1752698058/plin-removebg-preview_gfdzss.png" alt="Plin" class="wallet-icon"> :
                             </strong></td>
-                            <td><strong> +51 999 999 999</strong></td>
+                            <td><strong> +51 {{ telefonoEmpresa }}</strong></td>
                         </tr>
-                        <tr><td style="text-align: right;"><strong>No. Cta. BCP (S/.) :</strong></td><td>193-2277804-0-19</td></tr>
-                        <tr><td style="text-align: right;"><strong>No. de CCI BCP (S/.) :</strong></td><td>002 193 0022778040 1910</td></tr>
-                        <tr><td style="text-align: right;"><strong>No. Cta. Interbank (S/.) :</strong></td><td>193-2277804-0-19</td></tr>
-                        <tr><td style="text-align: right;"><strong>No. de CCI Interbank (S/.) :</strong></td><td>002 193 0022778040 1910</td></tr>
+                        <tr><td style="text-align: right;"><strong>No. Cta. Interbank (S/.) :</strong></td><td>200-3009082318</td></tr>
+                        <tr><td style="text-align: right;"><strong>No. de CCI Interbank (S/.) :</strong></td><td>003-200-003009082318-35</td></tr>
+                        <tr><td style="text-align: right;"><strong>No. Cta. Interbank ($) :</strong></td><td>200-3009082325</td></tr>
+                        <tr><td style="text-align: right;"><strong>No. de CCI Interbank ($) :</strong></td><td>003-200-003009082325-30</td></tr>
                         </tbody>
                     </table>
                     <small><strong>*Titular de la cuenta IADATA H&I SAC</strong></small>
@@ -63,11 +63,28 @@
 
                     <div *ngIf="metodoPago === 'QR' || metodoPago === 'TARJETACULQI'" class="datos-pasarela">
                         <div class="row g-2">
-                            <div class="col-md-6"><label>Nombres *</label><input class="form-control" [(ngModel)]="nombres" placeholder="Tus nombres"></div>
-                            <div class="col-md-6"><label>Apellidos</label><input class="form-control" [(ngModel)]="apellidos" placeholder="Tus apellidos"></div>
+                            <div class="col-md-6">
+                                <label for="tipoDocumentoProducto">Tipo de documento *</label>
+                                <select id="tipoDocumentoProducto" class="form-control" [(ngModel)]="tipoDocumento" (ngModelChange)="cambiarTipoDocumento()">
+                                    <option *ngFor="let tipo of tiposDocumento" [ngValue]="tipo.idTipoDocumento">{{ tipo.descripcion }}</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="documentoProducto">Número de documento *</label>
+                                <div class="input-group">
+                                    <input id="documentoProducto" class="form-control" [(ngModel)]="documento" [attr.maxlength]="maxDocumento" [attr.inputmode]="tipoDocumento === 2 ? 'text' : 'numeric'" placeholder="Número de documento">
+                                    <button class="btn btn-outline-secondary" type="button" aria-label="Buscar documento" [disabled]="buscandoDocumento" (click)="buscarPersona()">
+                                        <span *ngIf="!buscandoDocumento" class="fa-solid fa-magnifying-glass" aria-hidden="true"></span>
+                                        <span *ngIf="buscandoDocumento" class="fa-solid fa-spinner fa-spin" aria-hidden="true"></span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-6"><label>{{ tipoDocumento === 3 ? 'Razón social' : 'Nombres' }} *</label><input class="form-control" [(ngModel)]="nombres" [placeholder]="tipoDocumento === 3 ? 'Razón social' : 'Tus nombres'"></div>
+                            <div class="col-md-6" *ngIf="tipoDocumento !== 3"><label>Apellido paterno<span *ngIf="tipoDocumento === 1"> *</span></label><input class="form-control" [(ngModel)]="apaterno" placeholder="Tu apellido paterno"></div>
+                            <div class="col-md-6" *ngIf="tipoDocumento !== 3"><label>Apellido materno<span *ngIf="tipoDocumento === 1"> *</span></label><input class="form-control" [(ngModel)]="amaterno" placeholder="Tu apellido materno"></div>
+                            <div class="col-12" *ngIf="sinResultadosDocumento"><small class="text-muted">No encontramos el documento. Completa estos datos manualmente.</small></div>
                             <div class="col-md-6"><label>Correo electrónico *</label><input class="form-control" type="email" [(ngModel)]="email" placeholder="correo@ejemplo.com"></div>
-                            <div class="col-md-6"><label>Celular *</label><input class="form-control" [(ngModel)]="telefono" inputmode="tel" placeholder="999 999 999"></div>
-                            <div class="col-md-6"><label>DNI / documento</label><input class="form-control" [(ngModel)]="documento" placeholder="Número de documento"></div>
+                            <div class="col-md-6"><label>Celular *</label><input class="form-control" [(ngModel)]="telefono" inputmode="tel" placeholder="Ingresa tu celular"></div>
                         </div>
                         <button class="btn btn-pagar" type="button" [disabled]="procesandoPago" (click)="pagarConPasarela()">
                             {{ procesandoPago ? 'Procesando...' : (metodoPago === 'QR' ? 'Generar QR y pagar' : 'Pagar con tarjeta') }}
@@ -76,14 +93,14 @@
                         <div *ngIf="!qrDataUrl && estadoPago" class="estado-pago">{{ estadoPago }}</div>
                     </div>
                 </mat-card-content>
-                <mat-card-header>
+                <mat-card-header *ngIf="metodoPago === 'MANUAL'">
                     <mat-card-subtitle><strong style="color: #54b859;">2do paso:</strong> Envío de datos</mat-card-subtitle>
                 </mat-card-header>
-                <mat-card-content>
+                <mat-card-content *ngIf="metodoPago === 'MANUAL'">
                     <p>
                         Luego de haber realizado el pago, envía tus datos al
                         <a (click)="redirigirAWhatsApp()" class="link-whatsapp">
-                            <i class="fab fa-whatsapp"></i> WhatsApp +51 999 999 999
+                            <i class="fab fa-whatsapp"></i> WhatsApp +51 {{ telefonoEmpresa }}
                         </a>
                     </p>
 
@@ -95,10 +112,10 @@
                         <li class="list-group-item"><i class="fa-solid fa-greater-than"></i> Correo electrónico</li>
                     </ul>
                 </mat-card-content>
-                <mat-card-header>
+                <mat-card-header *ngIf="metodoPago === 'MANUAL'">
                     <mat-card-subtitle><strong style="color: #54b859;">3er paso:</strong>  Entrega del producto</mat-card-subtitle>
                 </mat-card-header>
-                <mat-card-content>
+                <mat-card-content *ngIf="metodoPago === 'MANUAL'">
                     <p>Enisión de Boleta/Factura y entrega del producto</p>
                 </mat-card-content>
             
@@ -109,35 +126,27 @@
                     <mat-card-title style="font-weight: bold; color: #2e7d32;"> Tu pedido</mat-card-title>
                 </mat-card-header>
                 <mat-card-content>
-                        <table mat-table [dataSource]="[productolista]" class="mat-elevation-z2" style="width: 100%;">
-
-                            <!-- Curso -->
-                            <ng-container matColumnDef="titulo">
-                            <th mat-header-cell *matHeaderCellDef> Producto </th>
-                            <td mat-cell *matCellDef="let s"> {{ s.titulo }} </td>
-                            </ng-container>
-
-                            <!-- Subtotal del curso -->
-                            <ng-container matColumnDef="subtotal">
-                            <th mat-header-cell *matHeaderCellDef> Subtotal </th>
-                            <td mat-cell *matCellDef="let s"> PEN {{ s.costoSoles | currency:'S/':'symbol':'1.0-0' }} </td>
-                            </ng-container>
-
-                            <!-- Header y Body -->
-                            <tr mat-header-row *matHeaderRowDef="['titulo', 'subtotal']"></tr>
-                            <tr mat-row *matRowDef="let row; columns: ['titulo', 'subtotal'];"></tr>
+                        <table class="table table-sm" style="width: 100%;">
+                            <thead><tr><th>Producto</th><th>Cant.</th><th>Subtotal</th></tr></thead>
+                            <tbody>
+                                <tr *ngFor="let linea of lineasCompra">
+                                    <td>{{ linea.producto.titulo }}</td>
+                                    <td>{{ linea.cantidad }}</td>
+                                    <td>{{ linea.producto.costoSoles * linea.cantidad | currency:'PEN':'symbol':'1.2-2' }}</td>
+                                </tr>
+                            </tbody>
                         </table>
 
                         <!-- Subtotal y Total final -->
                         <div class="mt-3">
                             <div class="d-flex justify-content-between">
                             <strong>Subtotal</strong>
-                            <span>PEN {{ productolista.costoSoles| currency:'S/':'symbol':'1.0-0' }}</span>
+                            <span>{{ montoProducto | currency:'PEN':'symbol':'1.2-2' }}</span>
                             </div>
                             <div class="d-flex justify-content-between">
                             <strong>Total</strong>
                             <span style="font-weight: bold; color: #2e7d32;">
-                                PEN {{ productolista.costoSoles| currency:'S/':'symbol':'1.0-0' }}
+                                {{ montoProducto | currency:'PEN':'symbol':'1.2-2' }}
                             </span>
                             </div>
                         </div>

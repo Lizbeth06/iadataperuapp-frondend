@@ -27,6 +27,30 @@
                         </button>
                         </mat-form-field>
                     </div>
+                    <section class="carrito-accesorios" *ngIf="carrito.length" aria-label="Carrito de accesorios">
+                        <div class="carrito-cabecera">
+                            <h2>Carrito <span>{{ cantidadCarrito }}</span></h2>
+                            <strong>Total: {{ totalCarrito | currency:'PEN':'symbol':'1.2-2' }}</strong>
+                        </div>
+                        <div class="carrito-linea" *ngFor="let linea of carrito">
+                            <div class="carrito-producto">
+                                <strong>{{ linea.producto.titulo }}</strong>
+                                <small>{{ linea.producto.costoSoles | currency:'PEN':'symbol':'1.2-2' }} por unidad</small>
+                            </div>
+                            <div class="carrito-cantidad" aria-label="Cantidad">
+                                <button type="button" class="btn btn-sm btn-outline-light" aria-label="Disminuir cantidad" (click)="cambiarCantidad(linea.producto.idProducto, -1)">-</button>
+                                <span>{{ linea.cantidad }}</span>
+                                <button type="button" class="btn btn-sm btn-outline-light" aria-label="Aumentar cantidad" [disabled]="linea.cantidad >= linea.producto.cantidad" (click)="cambiarCantidad(linea.producto.idProducto, 1)">+</button>
+                            </div>
+                            <strong class="carrito-subtotal">{{ linea.producto.costoSoles * linea.cantidad | currency:'PEN':'symbol':'1.2-2' }}</strong>
+                            <button type="button" class="btn btn-sm btn-outline-danger" aria-label="Quitar del carrito" (click)="quitarDelCarrito(linea.producto.idProducto)">
+                                <mat-icon>delete_outline</mat-icon>
+                            </button>
+                        </div>
+                        <div class="carrito-acciones">
+                            <button type="button" class="btn fill" (click)="irAlCheckout()">Continuar al pago</button>
+                        </div>
+                    </section>
                     <!-- Contenido de la primera columna -->
                     <div class="row">
                         @for (sp of productoPaginada; track $index) {
@@ -60,7 +84,9 @@
 
                                     <!-- Botón al fondo -->
                                     <div class="mt-auto button-wrapper"> 
-                                        <button class="btn fill" [routerLink]="['/producto/detalle-pago/checkout-producto']" [state]="{ idProducto: sp.idProducto}">COMPRAR</button>
+                                        <button class="btn fill" type="button" [disabled]="!sp.cantidad || cantidadEnCarrito(sp.idProducto) >= sp.cantidad" (click)="agregarAlCarrito(sp)">
+                                            {{ cantidadEnCarrito(sp.idProducto) ? 'AGREGAR OTRO' : 'AGREGAR AL CARRITO' }}
+                                        </button>
                                     </div>
                                     </div>
                                 </div>

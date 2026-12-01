@@ -1,4 +1,3 @@
-
 import { Niveleducacion } from "./niveleducacion";
 import { Oficina } from "./oficina";
 import { Persona } from "./persona";
@@ -21,4 +20,5 @@ export class Trabajador {
     persona:       Persona;
     niveleducacion: Niveleducacion;
     oficina:       Oficina;
+    estadotrabajador: number;
 }

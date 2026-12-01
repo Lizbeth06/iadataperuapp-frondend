@@ -55,4 +55,10 @@
   color: #f0f0f0;
 }
 
+/* Mantener el header por encima del contenido de profesionales */
+.hero-section-wrapper-5 .header,
+.hero-section-wrapper-5 .header.sticky {
+  z-index: 1050;
+}
+
 

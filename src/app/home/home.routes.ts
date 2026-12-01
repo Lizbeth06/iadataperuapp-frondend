@@ -100,5 +100,10 @@ export const HOME_ROUTES: Routes = [
         path: 'evaluacion-madurez',
         loadComponent: () => import('./madurez/evaluacionmadurez/evaluacionmadurez.component').then(c => c.EvaluacionmadurezComponent),
         title: 'Evaluacion de madurez de Digital'
-    }
+    },
+    {
+        path: 'especializacion',
+        loadComponent: () => import('./curso/especializacion-lista/especializacion-lista.component').then((c) => c.EspecializacionListaComponent),
+        title: 'Programa de Especialización',
+    },
 ];

@@ -26,6 +26,11 @@ export class ServerErrorInterceptor implements HttpInterceptor{
                     // }
                 }
             })).pipe(catchError((err)=>{
+                const esFlujoCertificados = /\/api\/(certificado\/numerodoc|constancia\/numerodoc|reporte\/(certificado|constancia))\//.test(req.url);
+                if (esFlujoCertificados) {
+                    return throwError(() => err);
+                }
+
                 if(err.status===400){
                     this.snackBar.open(err.error.message,'ERROR 404', {duration:5000});
                 }else if(err.status === 401){

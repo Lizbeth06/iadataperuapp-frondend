@@ -15,6 +15,7 @@ import { Curso } from '../../model/curso';
 import { Listahorarios } from '../../model/listahorarios';
 import { SafeHtml } from '@angular/platform-browser'; 
 import { register } from 'swiper/element/bundle';
+import { environment } from '../../../environments/environment';
 
 // Registrar los componentes web de Swiper (incluye Coverflow, Pagination, etc.)
 register();
@@ -33,6 +34,8 @@ declare var bootstrap: any;
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class IndexComponent implements AfterViewInit {
+
+  private readonly telefonoWhatsApp = `51${environment.TELEFONO_EMPRESA.replace(/\s/g, '')}`;
 
   cursoslista!:Curso[];
   horariosPorCurso: { [idCurso: number]: Listahorarios[] } = {};
@@ -54,7 +57,7 @@ export class IndexComponent implements AfterViewInit {
   
   redirigirAWhatsApp(): void {
     // Definir el número de teléfono o enlace de WhatsApp
-    let telefono = '51900696971';
+    const telefono = this.telefonoWhatsApp;
 
     // Construir el enlace de WhatsApp
     let enlaceWhatsApp = `https://api.whatsapp.com/send?phone=${telefono}&text=Hola, me gustaría recibir más detalles sobre los servicios que ofrecen.`;
@@ -65,7 +68,7 @@ export class IndexComponent implements AfterViewInit {
 
   redirigirAWhatsAppAR(): void {
     // Definir el número de teléfono o enlace de WhatsApp
-    let telefono = '51900696971';
+    const telefono = this.telefonoWhatsApp;
 
     // Construir el enlace de WhatsApp
     let enlaceWhatsApp = `https://api.whatsapp.com/send?phone=${telefono}&text=Hola, estoy interesado en *programar una reunión*.`;
@@ -75,25 +78,25 @@ export class IndexComponent implements AfterViewInit {
   }
 
   redirigirAWhatsAppST(): void {
-    let telefono = '51900696971';
+    const telefono = this.telefonoWhatsApp;
     let enlaceWhatsApp = `https://api.whatsapp.com/send?phone=${telefono}&text=Hola, estoy interesado en recibir información sobre el servicio de *Soporte Técnico a domicilio* que ofrecen`;
     window.open(enlaceWhatsApp, '_blank');
   }
 
   redirigirAWhatsAppPlan1(): void {
-    let telefono = '51900696971';
+    const telefono = this.telefonoWhatsApp;
     let enlaceWhatsApp = `https://api.whatsapp.com/send?phone=${telefono}&text=Hola, ¿podrían proporcionarme información sobre el *Plan Básico* de Facturación Electrónica?`;
     window.open(enlaceWhatsApp, '_blank');
   }
 
   redirigirAWhatsAppPlan2(): void {
-    let telefono = '51900696971';
+    const telefono = this.telefonoWhatsApp;
     let enlaceWhatsApp = `https://api.whatsapp.com/send?phone=${telefono}&text=Hola, ¿podrían proporcionarme información sobre el *Plan Emprendedor* de Facturación Electrónica?`;
     window.open(enlaceWhatsApp, '_blank');
   }
 
   redirigirAWhatsAppPlan3(): void {
-    let telefono = '51900696971';
+    const telefono = this.telefonoWhatsApp;
     let enlaceWhatsApp = `https://api.whatsapp.com/send?phone=${telefono}&text=Hola, ¿podrían proporcionarme información sobre el *Plan Empresial* de Facturación Electrónica?`;
     window.open(enlaceWhatsApp, '_blank');
   }
@@ -117,7 +120,7 @@ export class IndexComponent implements AfterViewInit {
     }, 6000); // Cambia la imagen cada 6 segundos (6000 milisegundos)
 
     this.cursoService.findAll().subscribe((datas)=>{
-      this.cursoslista=datas;
+      this.cursoslista = datas.filter(curso => [1, 2, 3].includes(curso.estado));
     })
   }
 
@@ -243,7 +246,14 @@ export class IndexComponent implements AfterViewInit {
         return '';
     }
   
-   
-
-
+    getTextoAccion(curso: Curso): string {
+      const fechaFinal = new Date(curso.fechaFinal);
+      const hoy = new Date();
+      hoy.setHours(0, 0, 0, 0);
+      fechaFinal.setHours(0, 0, 0, 0);
+  
+      return curso.estado === 3 || fechaFinal < hoy
+        ? 'Certificarme'
+        : 'Inscribirme';
+    }
 }

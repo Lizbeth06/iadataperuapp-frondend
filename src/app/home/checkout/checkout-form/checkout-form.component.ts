@@ -1,4 +1,4 @@
-import { Component, inject, LOCALE_ID, OnInit, signal } from '@angular/core';
+import { Component, inject, LOCALE_ID, OnDestroy, OnInit, signal } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { MaterialModule } from '../../../material/material.module';
 import { CursoService } from '../../../services/curso.service';
@@ -10,6 +10,9 @@ import * as QRCode from 'qrcode';
 import Swal from 'sweetalert2';
 import { PagoPasarelaService } from '../../../services/pago-pasarela.service';
 import { CulqiCheckoutService, CulqiPagoCanceladoError } from '../../../services/culqi-checkout.service';
+import { DocumentoClienteService } from '../../../services/documento-cliente.service';
+import { Tipodocumento } from '../../../model/tipodocumento';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-checkout-form',
@@ -22,26 +25,42 @@ import { CulqiCheckoutService, CulqiPagoCanceladoError } from '../../../services
     DatePipe
   ]
 })
-export class CheckoutFormComponent implements OnInit {
+export class CheckoutFormComponent implements OnInit, OnDestroy {
+  readonly telefonoEmpresa = environment.TELEFONO_EMPRESA;
   readonly panelOpenState = signal(false);
   idCurso: number | undefined;
   cursoslista!: Curso;
   metodoPago: 'MANUAL' | 'QR' | 'TARJETACULQI' = 'MANUAL';
+  tipoDocumento = 1;
+  tiposDocumento: Tipodocumento[] = [];
   nombres = '';
-  apellidos = '';
+  apaterno = '';
+  amaterno = '';
   email = '';
   telefono = '';
   documento = '';
   procesandoPago = false;
+  buscandoDocumento = false;
+  sinResultadosDocumento = false;
   qrDataUrl: string | null = null;
   estadoPago = '';
+  pagoConfirmado = false;
+  usuarioIntranet = '';
+  passwordIntranet = '';
+  readonly intranetUrl = 'https://campus.iadataperu.com/';
   private intervaloQr: ReturnType<typeof setInterval> | undefined;
+  private resolverEsperaQr: (() => void) | undefined;
 
   private readonly cursoService = inject(CursoService);
   private readonly pagoPasarelaService = inject(PagoPasarelaService);
   private readonly culqiCheckoutService = inject(CulqiCheckoutService);
+  private readonly documentoClienteService = inject(DocumentoClienteService);
 
   ngOnInit(): void {
+    this.documentoClienteService.obtenerTipos().subscribe({
+      next: tipos => this.tiposDocumento = tipos,
+      error: () => Swal.fire({ icon: 'error', title: 'No se pudieron cargar los tipos de documento' }),
+    });
     const state = history.state;
     this.idCurso = state?.idCurso;
 
@@ -52,9 +71,78 @@ export class CheckoutFormComponent implements OnInit {
     }
   }
 
+  ngOnDestroy(): void {
+    this.detenerConsultaQr();
+  }
+
   seleccionarMetodo(metodo: 'MANUAL' | 'QR' | 'TARJETACULQI'): void {
+    if (metodo !== 'QR') {
+      this.detenerConsultaQr();
+    }
+    this.pagoConfirmado = false;
+    this.usuarioIntranet = '';
+    this.passwordIntranet = '';
     this.metodoPago = metodo;
-    this.estadoPago = '';
+    if (metodo === 'QR') {
+      this.estadoPago = '';
+      this.qrDataUrl = null;
+    }
+  }
+
+  cambiarTipoDocumento(): void {
+    this.documento = '';
+    this.nombres = '';
+    this.apaterno = '';
+    this.amaterno = '';
+    this.sinResultadosDocumento = false;
+  }
+
+  get maxDocumento(): number {
+    return this.tipoDocumento === 1 ? 8 : this.tipoDocumento === 3 ? 11 : 12;
+  }
+
+  validarDocumento(): boolean {
+    const documento = this.documento.trim();
+    if (this.tipoDocumento === 1) return /^\d{8}$/.test(documento);
+    if (this.tipoDocumento === 3) return /^\d{11}$/.test(documento);
+    return /^[a-zA-Z0-9]{6,12}$/.test(documento);
+  }
+
+  async buscarPersona(): Promise<void> {
+    if (!this.validarDocumento()) {
+      await Swal.fire({ icon: 'warning', title: 'Documento inválido', text: this.mensajeValidacionDocumento });
+      return;
+    }
+
+    this.nombres = '';
+    this.apaterno = '';
+    this.amaterno = '';
+    this.sinResultadosDocumento = false;
+    this.buscandoDocumento = true;
+    try {
+      const persona = await this.documentoClienteService.buscar(this.tipoDocumento, this.documento.trim());
+      if (!persona) {
+        this.sinResultadosDocumento = true;
+        await Swal.fire({ icon: 'info', title: 'Sin resultados', text: 'No se encontraron datos para el documento. Puedes ingresarlos manualmente.' });
+        return;
+      }
+      this.nombres = persona.nombres;
+      this.apaterno = persona.apaterno;
+      this.amaterno = persona.amaterno;
+      this.sinResultadosDocumento = false;
+      if (persona.correo) this.email = persona.correo;
+      if (persona.telefono) this.telefono = persona.telefono;
+    } catch {
+      await Swal.fire({ icon: 'error', title: 'No se pudo consultar el documento', text: 'Verifica tu conexión e inténtalo nuevamente.' });
+    } finally {
+      this.buscandoDocumento = false;
+    }
+  }
+
+  private get mensajeValidacionDocumento(): string {
+    if (this.tipoDocumento === 1) return 'El DNI debe tener 8 dígitos.';
+    if (this.tipoDocumento === 3) return 'El RUC debe tener 11 dígitos.';
+    return 'El documento debe tener entre 6 y 12 caracteres alfanuméricos.';
   }
 
   async pagarConPasarela(): Promise<void> {
@@ -62,8 +150,10 @@ export class CheckoutFormComponent implements OnInit {
       await Swal.fire({ icon: 'warning', title: 'Curso no disponible', text: 'Vuelve a seleccionar el curso.' });
       return;
     }
-    if (!this.nombres.trim() || !this.email.trim()) {
-      await Swal.fire({ icon: 'warning', title: 'Datos incompletos', text: 'Ingresa nombres y correo electrónico.' });
+    if (!this.tipoDocumento || !this.validarDocumento() || !this.nombres.trim() || !this.email.trim() || !this.telefono.trim()
+      || (this.tipoDocumento === 1 && (!this.apaterno.trim() || !this.amaterno.trim()))
+      || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.email.trim())) {
+      await Swal.fire({ icon: 'warning', title: 'Datos incompletos', text: 'Revisa el documento, nombre o razón social, correo y celular. Para DNI también se requieren ambos apellidos.' });
       return;
     }
 
@@ -89,8 +179,10 @@ export class CheckoutFormComponent implements OnInit {
         moneda: 'PEN',
         sourceId,
         cliente: {
+          idTipoDocumento: this.tipoDocumento,
           nombres: this.nombres.trim(),
-          apellidos: this.apellidos.trim(),
+          apaterno: this.apaterno.trim(),
+          amaterno: this.amaterno.trim(),
           email: this.email.trim(),
           telefono: this.telefono.trim(),
           documento: this.documento.trim(),
@@ -106,8 +198,7 @@ export class CheckoutFormComponent implements OnInit {
         this.estadoPago = 'Esperando confirmación del pago QR';
         await this.esperarPagoQr(resultado.referencia);
       } else if (estado === 'PAGADO') {
-        this.estadoPago = 'Pago confirmado';
-        await Swal.fire({ icon: 'success', title: 'Pago confirmado', text: 'Tu inscripción fue registrada correctamente.' });
+        await this.confirmarPagoInscrito(resultado.referencia);
       } else {
         throw new Error(resultado.mensaje || `Estado de pago no esperado: ${resultado.estado}`);
       }
@@ -123,26 +214,46 @@ export class CheckoutFormComponent implements OnInit {
     }
   }
 
+  private detenerConsultaQr(): void {
+    if (this.intervaloQr) {
+      clearInterval(this.intervaloQr);
+      this.intervaloQr = undefined;
+    }
+    this.resolverEsperaQr?.();
+    this.resolverEsperaQr = undefined;
+    this.qrDataUrl = null;
+    this.estadoPago = '';
+  }
+
+  private finalizarConsultaQr(): void {
+    if (this.intervaloQr) {
+      clearInterval(this.intervaloQr);
+      this.intervaloQr = undefined;
+    }
+    this.resolverEsperaQr?.();
+    this.resolverEsperaQr = undefined;
+  }
+
   private async esperarPagoQr(referencia: string): Promise<void> {
     let intentos = 0;
     await new Promise<void>((resolve) => {
+      this.resolverEsperaQr = resolve;
       this.intervaloQr = setInterval(async () => {
         intentos++;
         try {
           const resultado = await firstValueFrom(this.pagoPasarelaService.consultarPago(referencia));
           const estado = (resultado.estado || '').toUpperCase();
           if (estado === 'PAGADO') {
-            clearInterval(this.intervaloQr);
-            this.estadoPago = 'Pago confirmado';
-            await Swal.fire({ icon: 'success', title: 'Pago confirmado', text: 'Tu inscripción fue registrada correctamente.' });
+            this.finalizarConsultaQr();
+            await this.confirmarPagoInscrito(referencia);
             resolve();
           } else if (estado === 'RECHAZADO' || estado === 'EXPIRADO') {
-            clearInterval(this.intervaloQr);
+            this.finalizarConsultaQr();
             this.estadoPago = estado === 'EXPIRADO' ? 'Orden expirada' : 'Pago rechazado';
             await Swal.fire({ icon: 'error', title: 'Pago no confirmado', text: resultado.mensaje || `Estado: ${estado}` });
             resolve();
           } else if (intentos >= 288) {
-            clearInterval(this.intervaloQr);
+            this.finalizarConsultaQr();
             this.estadoPago = 'Tiempo de espera agotado';
             resolve();
           }
@@ -150,6 +261,30 @@ export class CheckoutFormComponent implements OnInit {
           // Reintenta hasta completar el tiempo máximo de espera.
         }
       }, 5000);
+    });
+  }
+
+  private async confirmarPagoInscrito(referencia?: string): Promise<void> {
+    this.estadoPago = 'Pago confirmado';
+    this.pagoConfirmado = true;
+
+    if (referencia) {
+      try {
+        const credenciales = await firstValueFrom(this.pagoPasarelaService.obtenerCredenciales(referencia));
+        if ((credenciales.estado || '').toUpperCase() === 'PAGADO') {
+          this.usuarioIntranet = credenciales.username || this.email.trim();
+          this.passwordIntranet = credenciales.password || this.documento.trim();
+        }
+      } catch {
+        this.usuarioIntranet = this.email.trim();
+        this.passwordIntranet = this.documento.trim();
+      }
+    }
+
+    await Swal.fire({
+      icon: 'success',
+      title: '¡Pago confirmado!',
+      text: 'Tu matrícula fue registrada correctamente. Ya puedes ingresar a la intranet.'
     });
   }
 
@@ -162,5 +297,54 @@ export class CheckoutFormComponent implements OnInit {
     const nombreCurso = this.cursoslista?.titulo || 'el curso';
     const mensaje = encodeURIComponent(`Hola, quiero más información y voy enviar mis requisitos del curso "${nombreCurso}"`);
     window.open(`https://api.whatsapp.com/send?phone=${telefono}&text=${mensaje}`, '_blank');
+  }
+
+  getTextoCertificadoManual(): string {
+    if (!this.cursoslista) return '';
+
+    const fechaFinal = new Date(this.cursoslista.fechaFinal);
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+    fechaFinal.setHours(0, 0, 0, 0);
+
+    if (this.cursoslista.estado === 3) {
+      return 'El certificado se obtiene automáticamente con un examen de suficiencia.';
+    }
+
+    if (fechaFinal < hoy) {
+      return 'El certificado se obtiene automáticamente con un examen de suficiencia.';
+    }
+
+    return 'El certificado se obtiene al aprobar el examen y finalizar.';
+  }
+
+  esCursoFinalizadoParaPasarela(): boolean {
+    if (!this.cursoslista) return false;
+
+    const fechaFinal = new Date(this.cursoslista.fechaFinal);
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+    fechaFinal.setHours(0, 0, 0, 0);
+
+    return this.cursoslista.estado === 3 || fechaFinal < hoy;
+  }
+
+  getTextoCertificadoPasarela(): string {
+    if (!this.cursoslista) return '';
+
+    const fechaFinal = new Date(this.cursoslista.fechaFinal);
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+    fechaFinal.setHours(0, 0, 0, 0);
+
+    if (this.cursoslista.estado === 3) {
+      return 'El certificado se obtiene automáticamente con un examen de suficiencia.';
+    }
+
+    if (fechaFinal < hoy) {
+      return 'El certificado se obtiene automáticamente con un examen de suficiencia.';
+    }
+
+    return 'El certificado se obtiene al aprobar el examen y finalizar.';
   }
 }
