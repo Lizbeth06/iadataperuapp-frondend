@@ -1,0 +1,126 @@
+<section class="feature-section feature-style-5 page_iadata2">
+</section>
+<section class="claim-page feature-style-5">
+  <div class="container claim-container">
+    <header class="claim-header">
+      <div>
+    <p class="claim-kicker">IADATA PERÚ</p>
+    <h1>Libro de Reclamaciones</h1>
+    <p class="claim-intro">Conforme al Código de Protección y Defensa del Consumidor.</p>
+      </div> 
+      <img class="claim-logo" src="https://res.cloudinary.com/devdt1imc/image/upload/v1796240111/images_zrbvua.jpg" alt="Libro de reclamaciones digital">
+    </header>
+
+    <div class="claim-content">
+      <form [formGroup]="form" (ngSubmit)="registrar()">
+    <h3>1. Identificación del consumidor</h3>
+    <div class="form-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>Tipo de documento</mat-label>
+        <mat-select formControlName="tipoDocumento">
+          @for (tipo of tiposDocumento; track tipo.codigo) {
+            <mat-option [value]="tipo.codigo">{{ tipo.descripcion }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Número de documento</mat-label>
+        <input matInput formControlName="numeroDocumento" autocomplete="off">
+        <button mat-icon-button matSuffix type="button" aria-label="Consultar documento" (click)="consultarDocumento()">
+          <mat-icon>search</mat-icon>
+        </button>
+        @if (form.controls.numeroDocumento.hasError('pattern')) {
+          <mat-error>Revisa el número según el tipo de documento.</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Nombres</mat-label>
+        <input matInput formControlName="nombres" autocomplete="given-name">
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Apellidos</mat-label>
+        <input matInput formControlName="apellidos" autocomplete="family-name">
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="wide-field">
+        <mat-label>Domicilio</mat-label>
+        <input matInput formControlName="domicilio" autocomplete="street-address">
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Correo electrónico</mat-label>
+        <input matInput type="email" formControlName="correo" autocomplete="email">
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Teléfono</mat-label>
+        <input matInput formControlName="telefono" autocomplete="tel">
+      </mat-form-field>
+    </div>
+
+    <mat-checkbox formControlName="menorEdad">Soy menor de edad y registro mediante representante</mat-checkbox>
+    @if (form.controls.menorEdad.value) {
+      <div class="form-grid representative-fields">
+        <mat-form-field appearance="outline">
+          <mat-label>Nombre del representante</mat-label>
+          <input matInput formControlName="nombreRepresentante">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Documento del representante</mat-label>
+          <input matInput formControlName="documentoRepresentante">
+        </mat-form-field>
+      </div>
+    }
+
+    <h3>2. Identificación del bien contratado</h3>
+    <div class="form-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>Tipo</mat-label>
+        <mat-select formControlName="tipoBienServicio">
+          <mat-option value="PRODUCTO">Producto</mat-option>
+          <mat-option value="SERVICIO">Servicio</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Monto reclamado (S/)</mat-label>
+        <input matInput type="number" min="0" step="0.01" formControlName="monto">
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="wide-field">
+        <mat-label>Descripción del producto o servicio</mat-label>
+        <textarea matInput rows="2" formControlName="descripcionBienServicio"></textarea>
+      </mat-form-field>
+    </div>
+
+    <h3>3. Detalle de la solicitud</h3>
+    <div class="form-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>Tipo de solicitud</mat-label>
+        <mat-select formControlName="tipoSolicitud">
+          <mat-option value="RECLAMO">Reclamo</mat-option>
+          <mat-option value="QUEJA">Queja</mat-option>
+        </mat-select>
+        <mat-hint>Reclamo: disconformidad con el producto o servicio. Queja: disconformidad con la atención.</mat-hint>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="wide-field">
+        <mat-label>Detalle del reclamo o queja</mat-label>
+        <textarea matInput rows="3" formControlName="detalleSolicitud"></textarea>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="wide-field">
+        <mat-label>Pedido del consumidor</mat-label>
+        <textarea matInput rows="2" formControlName="pedido"></textarea>
+      </mat-form-field>
+    </div>
+
+    <p class="legal-note">La presentación de este reclamo no impide acudir a otras vías de solución de controversias ni es requisito para presentar una denuncia ante INDECOPI.</p>
+    <mat-checkbox formControlName="aceptaDeclaracion">Declaro que los datos consignados son verdaderos.</mat-checkbox>
+    @if (form.controls.aceptaDeclaracion.invalid && form.controls.aceptaDeclaracion.touched) {
+      <p class="validation-note">Debes aceptar la declaración para continuar.</p>
+    }
+
+        <div class="dialog-actions">
+          <a mat-button routerLink="/">Volver al inicio</a>
+          <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || enviando">
+        {{ enviando ? 'Registrando...' : 'Registrar solicitud' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>

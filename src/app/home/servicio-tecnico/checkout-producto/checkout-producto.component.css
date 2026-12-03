@@ -54,6 +54,9 @@
 }
 .metodo-card span { display: flex; flex-direction: column; }
 .metodo-card small { color: #687368; margin-top: 4px; }
+.aceptaciones-checkout { display: grid; gap: 0; margin: 6px 0; }
+.aceptaciones-checkout mat-checkbox { margin: 0; line-height: 1.2; }
+.aceptaciones-checkout a { color: #1769aa; text-decoration: underline; text-underline-offset: 2px; }
 .datos-pasarela { margin-top: 12px; padding: 16px; background: #f7faf7; border-radius: 10px; }
 .datos-pasarela label { font-size: 13px; font-weight: 600; margin-bottom: 5px; }
 .datos-pasarela .form-control { margin-bottom: 10px; }

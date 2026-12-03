@@ -39,6 +39,8 @@ export class CheckoutFormComponent implements OnInit, OnDestroy {
   email = '';
   telefono = '';
   documento = '';
+  aceptaTerminosCondiciones = false;
+  aceptaPoliticaCambiosDevoluciones = false;
   procesandoPago = false;
   buscandoDocumento = false;
   sinResultadosDocumento = false;
@@ -47,7 +49,9 @@ export class CheckoutFormComponent implements OnInit, OnDestroy {
   pagoConfirmado = false;
   usuarioIntranet = '';
   passwordIntranet = '';
+  cuentaNueva: boolean | null = null;
   readonly intranetUrl = 'https://campus.iadataperu.com/';
+  readonly recuperarCuentaUrl = 'https://campus.iadataperu.com/recuperar';
   private intervaloQr: ReturnType<typeof setInterval> | undefined;
   private resolverEsperaQr: (() => void) | undefined;
 
@@ -82,6 +86,7 @@ export class CheckoutFormComponent implements OnInit, OnDestroy {
     this.pagoConfirmado = false;
     this.usuarioIntranet = '';
     this.passwordIntranet = '';
+    this.cuentaNueva = null;
     this.metodoPago = metodo;
     if (metodo === 'QR') {
       this.estadoPago = '';
@@ -146,6 +151,7 @@ export class CheckoutFormComponent implements OnInit, OnDestroy {
   }
 
   async pagarConPasarela(): Promise<void> {
+    if (!this.validarAceptacion()) return;
     if (!this.cursoslista?.idCurso) {
       await Swal.fire({ icon: 'warning', title: 'Curso no disponible', text: 'Vuelve a seleccionar el curso.' });
       return;
@@ -178,6 +184,8 @@ export class CheckoutFormComponent implements OnInit, OnDestroy {
         metodo: this.metodoPago === 'QR' ? 'QR' : 'TARJETACULQI',
         moneda: 'PEN',
         sourceId,
+        aceptaTerminosCondiciones: this.aceptaTerminosCondiciones,
+        aceptaPoliticaCambiosDevoluciones: this.aceptaPoliticaCambiosDevoluciones,
         cliente: {
           idTipoDocumento: this.tipoDocumento,
           nombres: this.nombres.trim(),
@@ -272,12 +280,14 @@ export class CheckoutFormComponent implements OnInit, OnDestroy {
       try {
         const credenciales = await firstValueFrom(this.pagoPasarelaService.obtenerCredenciales(referencia));
         if ((credenciales.estado || '').toUpperCase() === 'PAGADO') {
-          this.usuarioIntranet = credenciales.username || this.email.trim();
-          this.passwordIntranet = credenciales.password || this.documento.trim();
+          this.usuarioIntranet = credenciales.username || '';
+          this.cuentaNueva = credenciales.cuentaNueva ?? null;
+          this.passwordIntranet = this.cuentaNueva === true ? credenciales.password || '' : '';
         }
       } catch {
-        this.usuarioIntranet = this.email.trim();
-        this.passwordIntranet = this.documento.trim();
+        this.usuarioIntranet = '';
+        this.passwordIntranet = '';
+        this.cuentaNueva = null;
       }
     }
 
@@ -297,6 +307,43 @@ export class CheckoutFormComponent implements OnInit, OnDestroy {
     const nombreCurso = this.cursoslista?.titulo || 'el curso';
     const mensaje = encodeURIComponent(`Hola, quiero más información y voy enviar mis requisitos del curso "${nombreCurso}"`);
     window.open(`https://api.whatsapp.com/send?phone=${telefono}&text=${mensaje}`, '_blank');
+  }
+
+  private validarAceptacion(): boolean {
+    if (this.aceptaTerminosCondiciones && this.aceptaPoliticaCambiosDevoluciones) return true;
+    void Swal.fire({
+      icon: 'warning',
+      title: 'Aceptación requerida',
+      text: 'Debes aceptar los Términos y Condiciones y la Política de Cambios y Devoluciones para continuar.'
+    });
+    return false;
+  }
+
+  async continuarPagoManual(): Promise<void> {
+    if (!this.validarAceptacion()) return;
+    if (!this.cursoslista?.idCurso) {
+      await Swal.fire({ icon: 'warning', title: 'Curso no disponible', text: 'Vuelve a seleccionar el curso.' });
+      return;
+    }
+
+    const ventana = window.open('', '_blank');
+    try {
+      await firstValueFrom(this.pagoPasarelaService.registrarAceptacionManual({
+        tipoCheckout: 'CURSO',
+        referencias: [{ id: this.cursoslista.idCurso, cantidad: 1 }],
+        aceptaTerminosCondiciones: this.aceptaTerminosCondiciones,
+        aceptaPoliticaCambiosDevoluciones: this.aceptaPoliticaCambiosDevoluciones
+      }));
+      const telefono = '51918496515';
+      const nombreCurso = this.cursoslista.titulo || 'el curso';
+      const mensaje = encodeURIComponent(`Hola, quiero más información y voy enviar mis requisitos del curso "${nombreCurso}"`);
+      const url = `https://api.whatsapp.com/send?phone=${telefono}&text=${mensaje}`;
+      if (ventana) ventana.location.href = url;
+      else window.location.href = url;
+    } catch {
+      ventana?.close();
+      await Swal.fire({ icon: 'error', title: 'No se pudo registrar la aceptación', text: 'Intenta nuevamente antes de continuar con el pago manual.' });
+    }
   }
 
   getTextoCertificadoManual(): string {

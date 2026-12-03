@@ -87,6 +87,21 @@ export const HOME_ROUTES: Routes = [
         title: 'contacto',
     },
     {
+        path: 'terminos-condiciones',
+        loadComponent: () => import('./terminos-condiciones/terminos-condiciones.component').then(c => c.TerminosCondicionesComponent),
+        title: 'Términos y condiciones | IADATA PERÚ',
+    },
+    {
+        path: 'politica-cambios-devoluciones',
+        loadComponent: () => import('./politica-cambios-devoluciones/politica-cambios-devoluciones.component').then(c => c.PoliticaCambiosDevolucionesComponent),
+        title: 'Cambios y devoluciones | IADATA PERÚ',
+    },
+    {
+        path: 'libro_reclamacion',
+        loadComponent: () => import('./libro-reclamaciones/libro-reclamaciones-dialog.component').then(c => c.LibroReclamacionesDialogComponent),
+        title: 'Libro de Reclamaciones | IADATA PERÚ',
+    },
+    {
         path: 'iantropia',
         loadComponent: () => import('./iantropia/iantropia.component').then((c) => c.IantropiaComponent),
         title: 'IAntropia',

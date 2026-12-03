@@ -44,10 +44,24 @@ export class PagoPasarelaService {
     metodo: 'QR' | 'TARJETACULQI';
     moneda: 'PEN' | 'USD';
     sourceId?: string;
+    aceptaTerminosCondiciones: boolean;
+    aceptaPoliticaCambiosDevoluciones: boolean;
     cliente: ClienteOrdenPago;
     items: { tipo: 'CURSO' | 'PRODUCTO'; id: number; cantidad: number }[];
   }): Observable<ResultadoOrdenPago> {
     return this.http.post<ResultadoOrdenPago>(this.url, request);
+  }
+
+  registrarAceptacionManual(request: {
+    tipoCheckout: 'CURSO' | 'PRODUCTO';
+    referencias: { id: number; cantidad: number }[];
+    aceptaTerminosCondiciones: boolean;
+    aceptaPoliticaCambiosDevoluciones: boolean;
+  }): Observable<void> {
+    return this.http.post<void>(`${this.url}/aceptacion-manual`, {
+      ...request,
+      referencias: JSON.stringify(request.referencias)
+    });
   }
 
   consultarPago(referencia: string): Observable<ResultadoOrdenPago> {

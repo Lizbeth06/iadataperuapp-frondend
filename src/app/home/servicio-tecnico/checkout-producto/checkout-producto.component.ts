@@ -41,6 +41,8 @@ export class CheckoutProductoComponent implements OnInit {
   email = '';
   telefono = '';
   documento = '';
+  aceptaTerminosCondiciones = false;
+  aceptaPoliticaCambiosDevoluciones = false;
   procesandoPago = false;
   buscandoDocumento = false;
   sinResultadosDocumento = false;
@@ -168,6 +170,7 @@ export class CheckoutProductoComponent implements OnInit {
   }
 
   async pagarConPasarela(): Promise<void> {
+    if (!this.validarAceptacion()) return;
     if (!this.productolista?.idProducto) {
       await Swal.fire({ icon: 'warning', title: 'Producto no disponible', text: 'Vuelve a seleccionar el producto.' });
       return;
@@ -199,6 +202,8 @@ export class CheckoutProductoComponent implements OnInit {
         metodo: this.metodoPago === 'QR' ? 'QR' : 'TARJETACULQI',
         moneda: 'PEN',
         sourceId,
+        aceptaTerminosCondiciones: this.aceptaTerminosCondiciones,
+        aceptaPoliticaCambiosDevoluciones: this.aceptaPoliticaCambiosDevoluciones,
         cliente: {
           idTipoDocumento: this.tipoDocumento,
           nombres: this.nombres.trim(),
@@ -283,10 +288,41 @@ export class CheckoutProductoComponent implements OnInit {
     if (this.origenCarrito) localStorage.removeItem('sicac-carrito-accesorios');
   }
 
-  redirigirAWhatsApp(): void {
-    const telefono = '51918496515';
-    const nombreProducto = this.productolista?.titulo || 'el producto';
-    const mensaje = encodeURIComponent(`Hola, quiero más información y voy a enviar mis datos del pedido "${nombreProducto}"`);
-    window.open(`https://api.whatsapp.com/send?phone=${telefono}&text=${mensaje}`, '_blank');
+  private validarAceptacion(): boolean {
+    if (this.aceptaTerminosCondiciones && this.aceptaPoliticaCambiosDevoluciones) return true;
+    void Swal.fire({
+      icon: 'warning',
+      title: 'Aceptación requerida',
+      text: 'Debes aceptar los Términos y Condiciones y la Política de Cambios y Devoluciones para continuar.'
+    });
+    return false;
   }
+
+  async redirigirAWhatsApp(): Promise<void> {
+    if (!this.validarAceptacion()) return;
+    if (!this.lineasCompra.length) {
+      await Swal.fire({ icon: 'warning', title: 'Carrito vacío', text: 'Regresa a accesorios y agrega productos antes de continuar.' });
+      return;
+    }
+
+    const ventana = window.open('', '_blank');
+    try {
+      await firstValueFrom(this.pagoPasarelaService.registrarAceptacionManual({
+        tipoCheckout: 'PRODUCTO',
+        referencias: this.lineasCompra.map(linea => ({ id: linea.producto.idProducto, cantidad: linea.cantidad })),
+        aceptaTerminosCondiciones: this.aceptaTerminosCondiciones,
+        aceptaPoliticaCambiosDevoluciones: this.aceptaPoliticaCambiosDevoluciones
+      }));
+      const telefono = '51918496515';
+      const nombreProducto = this.productolista?.titulo || 'el producto';
+      const mensaje = encodeURIComponent(`Hola, quiero más información y voy a enviar mis datos del pedido "${nombreProducto}"`);
+      const url = `https://api.whatsapp.com/send?phone=${telefono}&text=${mensaje}`;
+      if (ventana) ventana.location.href = url;
+      else window.location.href = url;
+    } catch {
+      ventana?.close();
+      await Swal.fire({ icon: 'error', title: 'No se pudo registrar la aceptación', text: 'Intenta nuevamente antes de continuar con el pago manual.' });
+    }
+  }
+
 }

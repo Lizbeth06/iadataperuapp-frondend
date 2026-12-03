@@ -34,11 +34,11 @@
                         </label>
                         <label class="metodo-card">
                             <input type="radio" name="metodoPagoProducto" [checked]="metodoPago === 'QR'" (change)="seleccionarMetodo('QR')">
-                            <span><strong>Pagar con QR</strong><small>QR generado por Culqi/SICAC</small></span>
+                            <span><strong>Pagar con QR</strong><small>Paga con YAPE/PLIN/OTROS</small></span>
                         </label>
                         <label class="metodo-card">
                             <input type="radio" name="metodoPagoProducto" [checked]="metodoPago === 'TARJETACULQI'" (change)="seleccionarMetodo('TARJETACULQI')">
-                            <span><strong>Tarjeta con Culqi</strong><small>Crédito o débito segura</small></span>
+                            <span><strong>Pagar con tarjeta</strong><small>Crédito o débito segura</small></span>
                         </label>
                     </div>
 
@@ -59,6 +59,14 @@
                         </tbody>
                     </table>
                     <small><strong>*Titular de la cuenta IADATA H&I SAC</strong></small>
+                    <div class="aceptaciones-checkout">
+                        <mat-checkbox [(ngModel)]="aceptaTerminosCondiciones" [required]="true">
+                            Aceptar <a routerLink="/terminos-condiciones" target="_blank" (click)="$event.stopPropagation()">Términos y condiciones</a>
+                        </mat-checkbox>
+                        <mat-checkbox [(ngModel)]="aceptaPoliticaCambiosDevoluciones" [required]="true">
+                            Aceptar saber los <a routerLink="/politica-cambios-devoluciones" target="_blank" (click)="$event.stopPropagation()">Cambios y devoluciones</a>
+                        </mat-checkbox>
+                    </div>
                     </div>
 
                     <div *ngIf="metodoPago === 'QR' || metodoPago === 'TARJETACULQI'" class="datos-pasarela">
@@ -85,6 +93,14 @@
                             <div class="col-12" *ngIf="sinResultadosDocumento"><small class="text-muted">No encontramos el documento. Completa estos datos manualmente.</small></div>
                             <div class="col-md-6"><label>Correo electrónico *</label><input class="form-control" type="email" [(ngModel)]="email" placeholder="correo@ejemplo.com"></div>
                             <div class="col-md-6"><label>Celular *</label><input class="form-control" [(ngModel)]="telefono" inputmode="tel" placeholder="Ingresa tu celular"></div>
+                        </div>
+                        <div class="aceptaciones-checkout">
+                            <mat-checkbox [(ngModel)]="aceptaTerminosCondiciones" [required]="true">
+                                Aceptar <a routerLink="/terminos-condiciones" target="_blank" (click)="$event.stopPropagation()">Términos y condiciones</a>
+                            </mat-checkbox>
+                            <mat-checkbox [(ngModel)]="aceptaPoliticaCambiosDevoluciones" [required]="true">
+                                Aceptar saber los <a routerLink="/politica-cambios-devoluciones" target="_blank" (click)="$event.stopPropagation()">Cambios y devoluciones</a>
+                            </mat-checkbox>
                         </div>
                         <button class="btn btn-pagar" type="button" [disabled]="procesandoPago" (click)="pagarConPasarela()">
                             {{ procesandoPago ? 'Procesando...' : (metodoPago === 'QR' ? 'Generar QR y pagar' : 'Pagar con tarjeta') }}

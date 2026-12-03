@@ -61,6 +61,14 @@
                         </tbody>
                     </table>
                     <small><strong>*Titular de la cuenta IADATA H&I SAC</strong></small>
+                    <div class="aceptaciones-checkout">
+                        <mat-checkbox [(ngModel)]="aceptaTerminosCondiciones" [required]="true">
+                            Aceptar <a routerLink="/terminos-condiciones" target="_blank" (click)="$event.stopPropagation()">Términos y condiciones</a>
+                        </mat-checkbox>
+                        <mat-checkbox [(ngModel)]="aceptaPoliticaCambiosDevoluciones" [required]="true">
+                            Aceptar saber los <a routerLink="/politica-cambios-devoluciones" target="_blank" (click)="$event.stopPropagation()">Cambios y devoluciones</a>
+                        </mat-checkbox>
+                    </div>
                     </div>
 
                     <div *ngIf="metodoPago === 'QR' || metodoPago === 'TARJETACULQI'" class="datos-pasarela">
@@ -88,6 +96,14 @@
                             <div class="col-md-6"><label>Correo electrónico *</label><input class="form-control" type="email" [(ngModel)]="email" placeholder="correo@ejemplo.com"></div>
                             <div class="col-md-6"><label>Celular *</label><input class="form-control" [(ngModel)]="telefono" inputmode="tel" placeholder="Ingresa tu celular"></div>
                         </div>
+                        <div class="aceptaciones-checkout">
+                            <mat-checkbox [(ngModel)]="aceptaTerminosCondiciones" [required]="true">
+                                Aceptar <a routerLink="/terminos-condiciones" target="_blank" (click)="$event.stopPropagation()">Términos y condiciones</a>
+                            </mat-checkbox>
+                            <mat-checkbox [(ngModel)]="aceptaPoliticaCambiosDevoluciones" [required]="true">
+                                Aceptar saber los <a routerLink="/politica-cambios-devoluciones" target="_blank" (click)="$event.stopPropagation()">Cambios y devoluciones</a>
+                            </mat-checkbox>
+                        </div>
                         <button class="btn btn-pagar" type="button" [disabled]="procesandoPago" (click)="pagarConPasarela()">
                             {{ procesandoPago ? 'Procesando...' : (metodoPago === 'QR' ? 'Generar QR y pagar' : 'Pagar con tarjeta') }}
                         </button>
@@ -103,13 +119,27 @@
                         </div>
 
                         <div *ngIf="pagoConfirmado" class="credenciales-intranet">
-                            <h4>Credenciales de acceso a la intranet</h4>
-                            <div><strong>Usuario:</strong> <span>{{ usuarioIntranet }}</span></div>
-                            <div><strong>Contraseña:</strong> <span>{{ passwordIntranet }}</span></div>
+                            <h4>Acceso al campus</h4>
+                            <div *ngIf="usuarioIntranet"><strong>Usuario:</strong> <span>{{ usuarioIntranet }}</span></div>
+                                                        <ng-container *ngIf="cuentaNueva === true; else cuentaNoNueva">
+                                                                <div *ngIf="passwordIntranet"><strong>Contraseña inicial:</strong> <span>{{ passwordIntranet }}</span></div>
+                                                                <p *ngIf="passwordIntranet">Este es tu acceso inicial al campus.</p>
+                                                                <p *ngIf="!passwordIntranet">No pudimos mostrar tu contraseña inicial. Puedes recuperar el acceso desde el enlace siguiente.</p>
+                            </ng-container>
+                                                        <ng-template #cuentaNoNueva>
+                                                            <ng-container *ngIf="cuentaNueva === false; else cuentaNoConfirmada">
+                                <p>Tu curso se agregó a tu cuenta. Ingresa con tu contraseña habitual.</p>
+                                                            </ng-container>
+                                                            <ng-template #cuentaNoConfirmada>
+                                                                <p>Tu pago fue confirmado. Ingresa al campus con tu cuenta habitual o recupera el acceso si lo necesitas.</p>
+                                                            </ng-template>
+                                                        </ng-template>
+                                                        <a [href]="recuperarCuentaUrl" target="_blank" rel="noopener noreferrer">¿Olvidaste tu contraseña? Recupera tu cuenta</a>
                             <a [href]="intranetUrl" target="_blank" rel="noopener noreferrer" class="btn btn-ingresar">
                                 Ingresar a la intranet
                             </a>
-                            <small>Se enviaron las credenciales y una alerta de bienvenida al correo registrado.</small>
+                                                        <small *ngIf="cuentaNueva === true">Revisa también el correo registrado para consultar la información de acceso.</small>
+                                                        <small *ngIf="cuentaNueva !== true">Revisa el correo utilizado para el pago por la notificación de compra.</small>
                         </div>
                     </div>
                 </mat-card-content>
@@ -119,7 +149,7 @@
                 <mat-card-content *ngIf="metodoPago === 'MANUAL'">
                     <p>
                         Luego de haber realizado el pago, envía tus datos al
-                        <a (click)="redirigirAWhatsApp()" class="link-whatsapp">
+                        <a (click)="continuarPagoManual()" class="link-whatsapp">
                             <i class="fab fa-whatsapp"></i> WhatsApp +51 {{ telefonoEmpresa }}
                         </a>
                     </p>
@@ -153,7 +183,7 @@
                                     <mat-card-subtitle><strong style="color: #54b859;">2do paso:</strong> Recepción de credenciales</mat-card-subtitle>
                                 </mat-card-header>
                                 <mat-card-content>
-                                    <p>Recibe tus credenciales luego de pagar y por correo electrónico para acceder al Campus IADATA Perú.</p>
+                                    <p>Recibe tus credenciales luego de pagar por correo electrónico para acceder al Campus IADATA Perú.</p>
                                 </mat-card-content>
                                 <mat-card-header>
                                     <mat-card-subtitle><strong style="color: #54b859;">3er paso:</strong> Certificación</mat-card-subtitle>
@@ -168,7 +198,7 @@
                                     <mat-card-subtitle><strong style="color: #54b859;">2do paso:</strong> Recepción de credenciales</mat-card-subtitle>
                                 </mat-card-header>
                                 <mat-card-content>
-                                    <p>Recibe tus credenciales luego de pagar y por correo electrónico para acceder al Campus IADATA Perú.</p>
+                                    <p>Recibe tus credenciales luego de pagar por correo electrónico para acceder al Campus IADATA Perú.</p>
                                 </mat-card-content>
                                 <mat-card-header>
                                     <mat-card-subtitle><strong style="color: #54b859;">4to paso:</strong> Certificación</mat-card-subtitle>
