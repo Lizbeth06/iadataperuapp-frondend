@@ -18,6 +18,7 @@ export interface ResultadoOrdenPago {
   idOrdenPago?: number;
   numeroOrden?: string;
   referencia?: string;
+  culqiOrderId?: string;
   estado: string;
   qrData?: string;
   idPago?: number;

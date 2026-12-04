@@ -21,6 +21,19 @@
   vertical-align: middle;
 }
 
+.pago-manual-info {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.75fr) minmax(0, 1.8fr);
+  align-items: center;
+  gap: 20px;
+}
+.pago-manual-logo { display: flex; justify-content: center; }
+.pago-manual-logo img { display: block; width: 100%; max-width: 260px; max-height: 190px; object-fit: contain; }
+.pago-cuentas { min-width: 0; }
+.cuentas-pago { width: 100%; border-collapse: collapse; }
+.cuentas-pago td { padding: 3px 4px; }
+.cuentas-pago td:last-child { overflow-wrap: anywhere; }
+
 
 .link-whatsapp {
   text-decoration: none;
@@ -54,6 +67,7 @@
 }
 .metodo-card span { display: flex; flex-direction: column; }
 .metodo-card small { color: #687368; margin-top: 4px; }
+.tarjeta-logo { display: block; width: auto; max-width: 120px; height: 22px; margin-top: 5px; object-fit: contain; object-position: left center; }
 .aceptaciones-checkout { display: grid; gap: 0; margin: 6px 0; }
 .aceptaciones-checkout mat-checkbox { margin: 0; line-height: 1.2; }
 .aceptaciones-checkout a { color: #1769aa; text-decoration: underline; text-underline-offset: 2px; }
@@ -107,4 +121,70 @@
 }
 .credenciales-intranet small { display: block; margin-top: 10px; color: #687368; }
 
-@media (max-width: 768px) { .metodos-pago { grid-template-columns: 1fr; } }
+.yape-contenido {
+  flex: 1;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.yape-contenido strong {
+  color: #263238;
+  line-height: 1.15;
+}
+.yape-logo {
+  display: block;
+  width: auto;
+  max-width: 92px;
+  height: 38px;
+  object-fit: contain;
+}
+.yape-logo-activo { display: none; }
+.yape-card:has(input:checked) {
+  border-color: #742284;
+  background: #742284;
+  box-shadow: 0 5px 16px rgba(116, 34, 132, .25);
+}
+.yape-card:has(input:checked) .yape-contenido strong { color: #fff; }
+.yape-card:has(input:checked) .yape-logo-normal { display: none; }
+.yape-card:has(input:checked) .yape-logo-activo { display: block; }
+
+.tarjeta-contenido {
+  flex: 1;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+}
+.tarjeta-contenido strong {
+  color: #263238;
+  line-height: 1.15;
+}
+.tarjeta-logo {
+  display: block;
+  width: auto;
+  max-width: 150px;
+  height: 24px;
+  margin-top: 0;
+  object-fit: contain;
+  object-position: left center;
+}
+.tarjeta-logo-activo { display: none; }
+.tarjeta-card:has(input:checked) {
+  border-color: #0F294A;
+  background: #0F294A;
+  box-shadow: 0 5px 16px rgba(15, 41, 74, .28);
+}
+.tarjeta-card:has(input:checked) .tarjeta-contenido strong { color: #fff; }
+.tarjeta-card:has(input:checked) .tarjeta-logo-normal { display: none; }
+.tarjeta-card:has(input:checked) .tarjeta-logo-activo { display: block; }
+
+@media (max-width: 768px) {
+  .metodos-pago { grid-template-columns: 1fr; }
+  .pago-manual-info { grid-template-columns: 1fr; gap: 12px; }
+  .pago-manual-logo img { max-width: 220px; max-height: 150px; }
+  .cuentas-pago { font-size: 13px; }
+  .cuentas-pago td { padding: 3px 2px; }
+}

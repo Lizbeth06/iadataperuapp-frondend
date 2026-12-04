@@ -8,6 +8,37 @@ export class CulqiPagoCanceladoError extends Error {
 
 @Injectable({ providedIn: 'root' })
 export class CulqiCheckoutService {
+  async abrirCheckoutQr(publicKey: string, totalCentimos: number, correo: string, orderId: string): Promise<void> {
+    await this.cargarSdk();
+    const globalCulqi: any = (window as any).Culqi;
+    const Constructor: any = (window as any).CulqiCheckout || globalCulqi;
+    const configuration = {
+      settings: {
+        title: 'Pago IADATA',
+        currency: 'PEN',
+        amount: totalCentimos,
+      },
+      options: {
+        lang: 'es',
+        modal: true,
+        paymentMethods: {
+          tarjeta: false,
+          yape: true,
+          billetera: true,
+          bancaMovil: true,
+          agente: true,
+          cuotealo: false,
+        },
+        paymentMethodsSort: ['yape', 'billetera', 'bancaMovil', 'agente'],
+      },
+      client: { email: correo },
+      order: { id: orderId },
+      appearance: { theme: 'default' },
+    };
+
+    this.crearCheckout(Constructor, globalCulqi, publicKey, configuration).open();
+  }
+
   async obtenerToken(publicKey: string, total: number, correo: string): Promise<string> {
     await this.cargarSdk();
     const globalCulqi: any = (window as any).Culqi;
@@ -15,7 +46,7 @@ export class CulqiCheckoutService {
 
     const configuration = {
       settings: {
-        title: 'Pago SICAC IADATA',
+        title: 'Pago IADATA',
         currency: 'PEN',
         amount: Math.round(total * 100),
       },
@@ -85,6 +116,9 @@ export class CulqiCheckoutService {
       globalCulqi.publicKey = publicKey;
       globalCulqi.settings = configuration.settings;
       globalCulqi.options = configuration.options;
+      globalCulqi.order = configuration.order;
+      globalCulqi.client = configuration.client;
+      globalCulqi.appearance = configuration.appearance;
       return globalCulqi;
     }
     throw new Error('No se pudo inicializar el formulario seguro de Culqi');

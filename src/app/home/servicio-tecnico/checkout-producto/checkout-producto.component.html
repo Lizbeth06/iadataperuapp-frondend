@@ -28,36 +28,51 @@
                 </mat-card-header>
                 <mat-card-content>
                     <div class="metodos-pago">
+                        <label class="metodo-card yape-card">
+                            <input type="radio" name="metodoPagoProducto" [checked]="metodoPago === 'QR'" (change)="seleccionarMetodo('QR')">
+                            <span class="yape-contenido">
+                                <strong>Pagar con Yape</strong>
+                                <img src="https://res.cloudinary.com/devdt1imc/image/upload/v1796341799/yape_a5obg8.png" alt="Yape" class="yape-logo yape-logo-normal">
+                                <img src="https://res.cloudinary.com/devdt1imc/image/upload/v1796342615/yape-fondo_e05uzu.png" alt="Yape activo" class="yape-logo yape-logo-activo">
+                            </span>
+                        </label>
+                        <label class="metodo-card tarjeta-card">
+                            <input type="radio" name="metodoPagoProducto" [checked]="metodoPago === 'TARJETACULQI'" (change)="seleccionarMetodo('TARJETACULQI')">
+                            <span class="tarjeta-contenido">
+                                <strong>Tarjeta de Crédito/Débito</strong>
+                                <img src="https://res.cloudinary.com/devdt1imc/image/upload/v1796334072/visa_qx5coa.png" alt="Visa" class="tarjeta-logo tarjeta-logo-normal">
+                                <img src="https://res.cloudinary.com/devdt1imc/image/upload/v1796343247/iconos_preview_oscuro_1_makpry.png" alt="Tarjetas activas" class="tarjeta-logo tarjeta-logo-activo">
+                            </span>
+                        </label>
                         <label class="metodo-card">
                             <input type="radio" name="metodoPagoProducto" [checked]="metodoPago === 'MANUAL'" (change)="seleccionarMetodo('MANUAL')">
                             <span><strong>Pago manual</strong><small>Yape, Plin o transferencia</small></span>
                         </label>
-                        <label class="metodo-card">
-                            <input type="radio" name="metodoPagoProducto" [checked]="metodoPago === 'QR'" (change)="seleccionarMetodo('QR')">
-                            <span><strong>Pagar con QR</strong><small>Paga con YAPE/PLIN/OTROS</small></span>
-                        </label>
-                        <label class="metodo-card">
-                            <input type="radio" name="metodoPagoProducto" [checked]="metodoPago === 'TARJETACULQI'" (change)="seleccionarMetodo('TARJETACULQI')">
-                            <span><strong>Pagar con tarjeta</strong><small>Crédito o débito segura</small></span>
-                        </label>
                     </div>
 
                     <div *ngIf="metodoPago === 'MANUAL'">
-                    <table style="width: 100%; border-collapse: collapse;">
-                        <tbody>
-                        <tr>
-                            <td style="text-align: right;"><strong>Billeteras Digitales
-                                <img src="https://res.cloudinary.com/dwydc0kn6/image/upload/v1752698062/yape-removebg-preview_swf3lc.png" alt="Yape" class="wallet-icon">
-                                <img src="https://res.cloudinary.com/dwydc0kn6/image/upload/v1752698058/plin-removebg-preview_gfdzss.png" alt="Plin" class="wallet-icon"> :
-                            </strong></td>
-                            <td><strong> +51 {{ telefonoEmpresa }}</strong></td>
-                        </tr>
-                        <tr><td style="text-align: right;"><strong>No. Cta. Interbank (S/.) :</strong></td><td>200-3009082318</td></tr>
-                        <tr><td style="text-align: right;"><strong>No. de CCI Interbank (S/.) :</strong></td><td>003-200-003009082318-35</td></tr>
-                        <tr><td style="text-align: right;"><strong>No. Cta. Interbank ($) :</strong></td><td>200-3009082325</td></tr>
-                        <tr><td style="text-align: right;"><strong>No. de CCI Interbank ($) :</strong></td><td>003-200-003009082325-30</td></tr>
-                        </tbody>
-                    </table>
+                    <div class="pago-manual-info">
+                        <div class="pago-manual-logo">
+                            <img src="https://res.cloudinary.com/devdt1imc/image/upload/v1796331783/ladata_Hi_SAC_sin_fondo_qqtc6i.png" alt="IADATA H&I SAC">
+                        </div>
+                        <div class="pago-cuentas">
+                            <table class="cuentas-pago">
+                                <tbody>
+                                <tr>
+                                    <td style="text-align: right;"><strong>Billeteras Digitales
+                                        <img src="https://res.cloudinary.com/dwydc0kn6/image/upload/v1752698062/yape-removebg-preview_swf3lc.png" alt="Yape" class="wallet-icon">
+                                        <img src="https://res.cloudinary.com/dwydc0kn6/image/upload/v1752698058/plin-removebg-preview_gfdzss.png" alt="Plin" class="wallet-icon"> :
+                                    </strong></td>
+                                    <td><strong> +51 {{ telefonoEmpresa }}</strong></td>
+                                </tr>
+                                <tr><td style="text-align: right;"><strong>No. Cta. Interbank (S/.) :</strong></td><td>200-3009082318</td></tr>
+                                <tr><td style="text-align: right;"><strong>No. de CCI Interbank (S/.) :</strong></td><td>003-200-003009082318-35</td></tr>
+                                <tr><td style="text-align: right;"><strong>No. Cta. Interbank ($) :</strong></td><td>200-3009082325</td></tr>
+                                <tr><td style="text-align: right;"><strong>No. de CCI Interbank ($) :</strong></td><td>003-200-003009082325-30</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                     <small><strong>*Titular de la cuenta IADATA H&I SAC</strong></small>
                     <div class="aceptaciones-checkout">
                         <mat-checkbox [(ngModel)]="aceptaTerminosCondiciones" [required]="true">
@@ -80,7 +95,7 @@
                             <div class="col-md-6">
                                 <label for="documentoProducto">Número de documento *</label>
                                 <div class="input-group">
-                                    <input id="documentoProducto" class="form-control" [(ngModel)]="documento" [attr.maxlength]="maxDocumento" [attr.inputmode]="tipoDocumento === 2 ? 'text' : 'numeric'" placeholder="Número de documento">
+                                    <input id="documentoProducto" class="form-control" [(ngModel)]="documento" (ngModelChange)="onDocumentoChange()" [attr.maxlength]="maxDocumento" [attr.inputmode]="tipoDocumento === 2 ? 'text' : 'numeric'" placeholder="Número de documento">
                                     <button class="btn btn-outline-secondary" type="button" aria-label="Buscar documento" [disabled]="buscandoDocumento" (click)="buscarPersona()">
                                         <span *ngIf="!buscandoDocumento" class="fa-solid fa-magnifying-glass" aria-hidden="true"></span>
                                         <span *ngIf="buscandoDocumento" class="fa-solid fa-spinner fa-spin" aria-hidden="true"></span>
@@ -103,10 +118,9 @@
                             </mat-checkbox>
                         </div>
                         <button class="btn btn-pagar" type="button" [disabled]="procesandoPago" (click)="pagarConPasarela()">
-                            {{ procesandoPago ? 'Procesando...' : (metodoPago === 'QR' ? 'Generar QR y pagar' : 'Pagar con tarjeta') }}
+                            {{ procesandoPago ? 'Procesando...' : (metodoPago === 'QR' ? (estadoPago ? 'Reabrir pago QR' : 'Pagar') : 'Pagar con tarjeta') }}
                         </button>
-                        <div *ngIf="qrDataUrl" class="qr-pago"><img [src]="qrDataUrl" alt="QR de pago"><strong>{{ estadoPago }}</strong></div>
-                        <div *ngIf="!qrDataUrl && estadoPago" class="estado-pago">{{ estadoPago }}</div>
+                        <div *ngIf="estadoPago" class="estado-pago">{{ estadoPago }}</div>
                     </div>
                 </mat-card-content>
                 <mat-card-header *ngIf="metodoPago === 'MANUAL'">

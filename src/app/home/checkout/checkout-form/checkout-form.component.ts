@@ -6,7 +6,6 @@ import { Curso } from '../../../model/curso';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
-import * as QRCode from 'qrcode';
 import Swal from 'sweetalert2';
 import { PagoPasarelaService } from '../../../services/pago-pasarela.service';
 import { CulqiCheckoutService, CulqiPagoCanceladoError } from '../../../services/culqi-checkout.service';
@@ -30,7 +29,7 @@ export class CheckoutFormComponent implements OnInit, OnDestroy {
   readonly panelOpenState = signal(false);
   idCurso: number | undefined;
   cursoslista!: Curso;
-  metodoPago: 'MANUAL' | 'QR' | 'TARJETACULQI' = 'MANUAL';
+  metodoPago: 'MANUAL' | 'QR' | 'TARJETACULQI' = 'QR';
   tipoDocumento = 1;
   tiposDocumento: Tipodocumento[] = [];
   nombres = '';
@@ -44,7 +43,6 @@ export class CheckoutFormComponent implements OnInit, OnDestroy {
   procesandoPago = false;
   buscandoDocumento = false;
   sinResultadosDocumento = false;
-  qrDataUrl: string | null = null;
   estadoPago = '';
   pagoConfirmado = false;
   usuarioIntranet = '';
@@ -54,6 +52,12 @@ export class CheckoutFormComponent implements OnInit, OnDestroy {
   readonly recuperarCuentaUrl = 'https://campus.iadataperu.com/recuperar';
   private intervaloQr: ReturnType<typeof setInterval> | undefined;
   private resolverEsperaQr: (() => void) | undefined;
+  private referenciaQrPendiente: string | null = null;
+  private culqiQrPendiente: string | null = null;
+  private montoQrPendiente = 0;
+
+  private autoBusquedaDocumento?: ReturnType<typeof setTimeout>;
+  private ultimoDocumentoBuscado = '';
 
   private readonly cursoService = inject(CursoService);
   private readonly pagoPasarelaService = inject(PagoPasarelaService);
@@ -90,11 +94,13 @@ export class CheckoutFormComponent implements OnInit, OnDestroy {
     this.metodoPago = metodo;
     if (metodo === 'QR') {
       this.estadoPago = '';
-      this.qrDataUrl = null;
     }
   }
 
   cambiarTipoDocumento(): void {
+    if (this.autoBusquedaDocumento) clearTimeout(this.autoBusquedaDocumento);
+    this.autoBusquedaDocumento = undefined;
+    this.ultimoDocumentoBuscado = '';
     this.documento = '';
     this.nombres = '';
     this.apaterno = '';
@@ -113,9 +119,11 @@ export class CheckoutFormComponent implements OnInit, OnDestroy {
     return /^[a-zA-Z0-9]{6,12}$/.test(documento);
   }
 
-  async buscarPersona(): Promise<void> {
+  async buscarPersona(mostrarInvalidacion = true): Promise<void> {
     if (!this.validarDocumento()) {
-      await Swal.fire({ icon: 'warning', title: 'Documento inválido', text: this.mensajeValidacionDocumento });
+      if (mostrarInvalidacion) {
+        await Swal.fire({ icon: 'warning', title: 'Documento inválido', text: this.mensajeValidacionDocumento });
+      }
       return;
     }
 
@@ -167,9 +175,20 @@ export class CheckoutFormComponent implements OnInit, OnDestroy {
     this.estadoPago = 'Procesando pago';
 
     try {
+      if (this.metodoPago === 'QR' && this.referenciaQrPendiente) {
+        const config = await firstValueFrom(this.pagoPasarelaService.obtenerConfiguracion());
+        if (!config.publicKey) throw new Error('SICAC no tiene configurada la llave pública de Culqi.');
+        if (!this.culqiQrPendiente) throw new Error('SICAC no tiene el ID de orden Culqi para reabrir el pago.');
+        await this.culqiCheckoutService.abrirCheckoutQr(
+          config.publicKey, this.montoQrPendiente, this.email.trim(), this.culqiQrPendiente,
+        );
+        this.estadoPago = 'Esperando confirmación del pago QR';
+        return;
+      }
+
       let sourceId: string | undefined;
       if (this.metodoPago === 'TARJETACULQI') {
-        if (!this.telefono.trim()) throw new Error('Ingresa el número celular para pagar con tarjeta.');
+        if (!this.telefono.trim()) throw new Error('Ingresa el número celular para tarjeta de Crédito/Débito.');
         const config = await firstValueFrom(this.pagoPasarelaService.obtenerConfiguracion());
         if (!config.publicKey) throw new Error('SICAC no tiene configurada la llave pública de Culqi.');
         sourceId = await this.culqiCheckoutService.obtenerToken(config.publicKey, this.montoCurso, this.email.trim());
@@ -201,10 +220,20 @@ export class CheckoutFormComponent implements OnInit, OnDestroy {
       const estado = (resultado.estado || '').toUpperCase();
       if (estado === 'PENDIENTE') {
         if (!resultado.referencia) throw new Error('SICAC no devolvió una referencia de pago.');
-        if (!resultado.qrData) throw new Error('SICAC no devolvió los datos del QR.');
-        this.qrDataUrl = await QRCode.toDataURL(resultado.qrData, { width: 280, margin: 2 });
+        if (this.metodoPago === 'QR') {
+          const orderId = resultado.culqiOrderId || resultado.referencia;
+          if (!orderId.startsWith('ord_')) throw new Error('SICAC no devolvió un ID de orden Culqi válido.');
+          this.referenciaQrPendiente = resultado.referencia;
+          this.culqiQrPendiente = orderId;
+          this.montoQrPendiente = resultado.montoCentimos ?? Math.round(this.montoCurso * 100);
+          const config = await firstValueFrom(this.pagoPasarelaService.obtenerConfiguracion());
+          if (!config.publicKey) throw new Error('SICAC no tiene configurada la llave pública de Culqi.');
+          await this.culqiCheckoutService.abrirCheckoutQr(
+            config.publicKey, this.montoQrPendiente, this.email.trim(), orderId,
+          );
+        }
         this.estadoPago = 'Esperando confirmación del pago QR';
-        await this.esperarPagoQr(resultado.referencia);
+        if (!this.intervaloQr) void this.esperarPagoQr(resultado.referencia);
       } else if (estado === 'PAGADO') {
         await this.confirmarPagoInscrito(resultado.referencia);
       } else {
@@ -229,7 +258,9 @@ export class CheckoutFormComponent implements OnInit, OnDestroy {
     }
     this.resolverEsperaQr?.();
     this.resolverEsperaQr = undefined;
-    this.qrDataUrl = null;
+    this.referenciaQrPendiente = null;
+    this.culqiQrPendiente = null;
+    this.montoQrPendiente = 0;
     this.estadoPago = '';
   }
 
@@ -240,6 +271,9 @@ export class CheckoutFormComponent implements OnInit, OnDestroy {
     }
     this.resolverEsperaQr?.();
     this.resolverEsperaQr = undefined;
+    this.referenciaQrPendiente = null;
+    this.culqiQrPendiente = null;
+    this.montoQrPendiente = 0;
   }
 
   private async esperarPagoQr(referencia: string): Promise<void> {
@@ -393,5 +427,20 @@ export class CheckoutFormComponent implements OnInit, OnDestroy {
     }
 
     return 'El certificado se obtiene al aprobar el examen y finalizar.';
+  }
+
+  onDocumentoChange(): void {
+    if (this.autoBusquedaDocumento) clearTimeout(this.autoBusquedaDocumento);
+    this.autoBusquedaDocumento = undefined;
+
+    const documento = this.documento.trim();
+    if (!documento || this.buscandoDocumento || documento === this.ultimoDocumentoBuscado) return;
+
+    this.autoBusquedaDocumento = setTimeout(() => {
+      if (this.validarDocumento()) {
+        this.ultimoDocumentoBuscado = documento;
+        void this.buscarPersona(false);
+      }
+    }, 350);
   }
 }
